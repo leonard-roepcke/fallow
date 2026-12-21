@@ -1,5 +1,6 @@
 package io.github.leonardroepcke.fallow.ui.screens
 
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,12 +77,17 @@ fun rememberHistory(days: Int): State<List<DayUsage>?> {
 @Composable
 fun rememberLabels(): (String) -> String {
     val apps by LocalHub.current.apps.collectAsStateWithLifecycle()
-    return remember(apps) {
-        val labels = apps.associate { it.packageName to it.label }
-        val find = { packageName: String -> labels[packageName] ?: packageName }
+    val packageManager = LocalContext.current.packageManager
+    return remember(apps, packageManager) {
+        val labels = apps.associate { it.packageName to it.label }.toMutableMap()
+        val find = { name: String -> labels.getOrPut(name) { installedLabel(packageManager, name) } }
         find
     }
 }
+
+private fun installedLabel(packageManager: PackageManager, packageName: String): String = runCatching {
+    packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString().trim()
+}.getOrNull()?.ifEmpty { null } ?: packageName
 
 data class Tile(val label: String, val value: String, val detail: String? = null)
 
