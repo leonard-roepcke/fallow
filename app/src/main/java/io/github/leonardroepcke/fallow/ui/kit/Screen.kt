@@ -57,7 +57,7 @@ fun Screen(
 ) {
     val list = rememberLazyListState()
     val scrolled by remember { derivedStateOf { list.canScrollBackward } }
-    val clearance = bottomClearance(hasBottomBar = onBack == null)
+    val clearance = bottomClearance(hasBottomBar = onBack == null && footer == null)
     val sides = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     BoxWithConstraints(modifier.fillMaxSize().background(palette.background).windowInsetsPadding(sides)) {
         val gutter = maxOf(Space.s4, (maxWidth - ContentWidth) / 2)
