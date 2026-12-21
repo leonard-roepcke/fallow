@@ -7,7 +7,6 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-private const val MINUTE_MILLIS = 60_000L
 private const val NAMES_SHOWN = 3
 private val longDate = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH)
 
