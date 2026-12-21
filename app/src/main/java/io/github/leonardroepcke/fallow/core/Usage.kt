@@ -27,6 +27,8 @@ enum class UsageEventKind { RESUMED, PAUSED, SCREEN_ON, SCREEN_OFF, UNLOCKED, SH
 
 data class UsageEvent(val at: Long, val kind: UsageEventKind, val packageName: String? = null)
 
+const val COVER_PACKAGE = ":cover"
+
 data class AppInfo(
     val packageName: String,
     val label: String,

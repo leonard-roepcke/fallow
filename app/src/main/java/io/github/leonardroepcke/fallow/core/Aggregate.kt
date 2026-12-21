@@ -31,7 +31,7 @@ fun aggregateDay(
     val range = bounds.first..minOf(bounds.last, now.epochMillis)
     val known = events.filter { it.at <= now.epochMillis }.sortedBy { it.at }
     val visits = withOpens(visitsOf(known))
-        .filter { it.visit.packageName !in ignoredPackages }
+        .filter { it.visit.packageName !in ignoredPackages && it.visit.packageName != COVER_PACKAGE }
         .mapNotNull { clip(it, range, now.epochMillis) }
     return DayUsage(
         day = day,
@@ -122,12 +122,15 @@ private fun isSameStay(previous: Visit, visit: Visit): Boolean =
 private fun withOpens(visits: List<Visit>): List<OpenedVisit> {
     val lastEnds = HashMap<String, Long>()
     return visits.mapIndexed { i, visit ->
-        val arrives = i == 0 || !isSameStay(visits[i - 1], visit)
+        val arrives = i == 0 || !isSameStay(visits[i - 1], visit) && !returnsFromCover(visits, i)
         val lastEnd = lastEnds[visit.packageName]
         lastEnds[visit.packageName] = visit.end ?: visit.start
         OpenedVisit(visit, isOpen = arrives && (lastEnd == null || visit.start - lastEnd > sameOpenMillis))
     }
 }
+
+private fun returnsFromCover(visits: List<Visit>, index: Int): Boolean =
+    index >= 2 && visits[index - 1].packageName == COVER_PACKAGE && isSameStay(visits[index - 2], visits[index])
 
 private fun clip(opened: OpenedVisit, range: LongRange, now: Long): OpenedVisit? {
     val visit = opened.visit

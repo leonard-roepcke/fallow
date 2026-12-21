@@ -6,6 +6,7 @@ import android.content.Context
 import io.github.leonardroepcke.fallow.core.AppUsage
 import io.github.leonardroepcke.fallow.core.ArchiveSource
 import io.github.leonardroepcke.fallow.core.ArchivedDay
+import io.github.leonardroepcke.fallow.core.COVER_PACKAGE
 import io.github.leonardroepcke.fallow.core.DayUsage
 import io.github.leonardroepcke.fallow.core.HOUR_MILLIS
 import io.github.leonardroepcke.fallow.core.Moment
@@ -46,6 +47,7 @@ private val eventKinds = mapOf(
 
 class UsageRepository(context: Context) {
     private val manager = context.getSystemService(UsageStatsManager::class.java)
+    private val ownPackage = context.packageName
     private val archive = UsageArchive.of(context)
     private val archiving = Mutex()
     private var archivedOn: String? = null
@@ -140,9 +142,15 @@ class UsageRepository(context: Context) {
         return buildList {
             while (source.getNextEvent(event)) {
                 val kind = eventKinds[event.eventType] ?: continue
-                add(UsageEvent(event.timeStamp, kind, event.packageName))
+                add(UsageEvent(event.timeStamp, kind, packageOf(event)))
             }
         }
+    }
+
+    private fun packageOf(event: UsageEvents.Event): String = when {
+        event.packageName != ownPackage -> event.packageName
+        event.className == BlockActivity::class.java.name -> COVER_PACKAGE
+        else -> event.packageName
     }
 
     private fun readCoarseDays(from: Long, now: Moment, dayStartHour: Int): Map<String, DayUsage> {

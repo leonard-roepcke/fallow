@@ -49,6 +49,20 @@ class AggregateTest {
     }
 
     @Test
+    fun returningFromTheBlockScreenIsNoNewOpen() {
+        val usage = aggregate(
+            resumed(noon(), video),
+            paused(noon(minute), video),
+            resumed(noon(minute + 100), COVER_PACKAGE),
+            paused(noon(minute + 20 * second), COVER_PACKAGE),
+            resumed(noon(minute + 20 * second + 100), video),
+            paused(noon(3 * minute), video),
+        )
+        assertEquals(1, usage.apps.getValue(video).opens)
+        assertEquals(listOf(video), usage.apps.keys.toList())
+    }
+
+    @Test
     fun overlappingActivitiesAreOneSession() {
         val app = aggregate(
             resumed(noon(), video),
