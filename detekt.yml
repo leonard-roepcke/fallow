@@ -1,0 +1,52 @@
+complexity:
+  NestedBlockDepth:
+    threshold: 5
+  LongMethod:
+    threshold: 60
+    ignoreAnnotated: ["Composable"]
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+  LargeClass:
+    threshold: 400
+  CyclomaticComplexMethod:
+    threshold: 18
+    ignoreSimpleWhenEntries: true
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  TopLevelPropertyNaming:
+    constantPattern: "[A-Za-z][_A-Za-z0-9]*"
+  VariableMinLength:
+    active: true
+    minimumVariableNameLength: 2
+    excludes: []
+  MatchingDeclarationName:
+    active: false
+style:
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+  UnusedPrivateMember:
+    ignoreAnnotated: ["Preview"]
+  MaxLineLength:
+    maxLineLength: 120
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+performance:
+  SpreadOperator:
+    active: false
+formatting:
+  Filename:
+    active: false
+  FunctionNaming:
+    active: false
+  MaximumLineLength:
+    active: false

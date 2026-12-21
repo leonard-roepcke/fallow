@@ -1,0 +1,14 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lint-kotlin
+        name: detekt and ktlint
+        entry: mise exec -- ./gradlew -q lintKotlin
+        language: system
+        pass_filenames: false
+        files: \.kt$
+      - id: conventional-commit
+        name: conventional commit message
+        entry: grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|Merge)(\([a-z0-9-]+\))?!?:? .+'
+        language: system
+        stages: [commit-msg]
