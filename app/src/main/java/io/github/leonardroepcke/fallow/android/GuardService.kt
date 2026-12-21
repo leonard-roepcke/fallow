@@ -122,6 +122,7 @@ class GuardService : AccessibilityService(), GuardControls {
         val main = packages.first()
         watchContent(main)
         if (main in guardedPackages && guardPage(main, roots.first())) return publish(Screen(packages))
+        if (main !in guardedPackages) guardTries = 0
         val page = readPage(main, roots.first(), previous?.takeIf { it.packages.firstOrNull() == main })
         publish(
             Screen(

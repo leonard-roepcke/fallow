@@ -7,8 +7,12 @@ private fun screenTime(config: Config, usedMillis: Long): String {
     return "${formatDuration(usedMillis)}$goal today"
 }
 
+private const val SHOWN_AHEAD_MILLIS = 3 * HOUR_MILLIS
+
+private fun wholeMinutes(millis: Long): Long = (millis + MINUTE_MILLIS - 1) / MINUTE_MILLIS
+
 fun minutesLeft(remainingMillis: Long): String {
-    val minutes = (remainingMillis + 59_999) / 60_000
+    val minutes = wholeMinutes(remainingMillis)
     return if (minutes == 1L) "1 minute left" else "$minutes minutes left"
 }
 
@@ -22,7 +26,9 @@ fun statusOf(
 ): StatusText {
     val used = screenTime(config, usedMillis)
     if (focus == null || progress == null || progress.phase == FocusPhase.DONE) {
-        val limit = remainingMillis?.takeIf { appLabel != null }?.let { "$appLabel: ${minutesLeft(it)}" }
+        val limit = remainingMillis
+            ?.takeIf { appLabel != null && it <= SHOWN_AHEAD_MILLIS }
+            ?.let { "$appLabel: ${formatDuration(wholeMinutes(it) * MINUTE_MILLIS)} left" }
         return StatusText(used, limit)
     }
     val phase = if (progress.phase == FocusPhase.BREAK) "Break" else focus.profile.name

@@ -1,9 +1,7 @@
 package io.github.leonardroepcke.fallow.core
 
 import java.time.DayOfWeek
-import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.temporal.TemporalAdjusters
 
 data class Effects(val greyscale: Boolean, val silence: Boolean)
@@ -17,9 +15,6 @@ fun effectsOf(config: Config, bedtimeNow: Boolean, phase: FocusPhase?, profile: 
         silence = bedtimeNow && config.bedtime.silencesNotifications || focusSilence,
     )
 }
-
-private fun localTime(moment: Moment): LocalDateTime =
-    LocalDateTime.ofInstant(Instant.ofEpochMilli(moment.epochMillis), moment.zone)
 
 fun nextWindowEdge(window: TimeWindow, now: Moment): Long? {
     val today = localTime(now).toLocalDate()

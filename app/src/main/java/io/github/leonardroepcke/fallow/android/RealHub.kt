@@ -34,7 +34,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -72,7 +71,7 @@ class RealHub(context: Context, private val scope: CoroutineScope) : Hub {
 
     init {
         catalog.start(scope)
-        scope.launch(Dispatchers.IO) { session.conflate().collect { store.write(it) } }
+        scope.launch(Dispatchers.IO) { session.collect { store.write(it) } }
     }
 
     override fun now(): Moment = Moment(System.currentTimeMillis(), ZoneId.systemDefault())

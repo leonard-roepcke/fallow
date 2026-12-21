@@ -2,6 +2,7 @@ package io.github.leonardroepcke.fallow.android
 
 import android.app.Notification
 import android.os.PowerManager
+import android.util.Log
 import io.github.leonardroepcke.fallow.FallowApplication
 import io.github.leonardroepcke.fallow.android.widgets.updateWidgets
 import io.github.leonardroepcke.fallow.core.ActivityKey
@@ -73,6 +74,7 @@ class Monitor(private val application: FallowApplication) {
         while (isActive) {
             val wait = runCatching { step() }.getOrElse { failure ->
                 if (failure is CancellationException) throw failure
+                Log.w("Fallow", "Watching failed", failure)
                 longestWaitMillis
             }
             withTimeoutOrNull(wait) { signals.receive() }
