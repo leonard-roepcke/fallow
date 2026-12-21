@@ -133,7 +133,9 @@ private fun RuleForm(
         item(key = "targets") { TargetSection(draft, shown[DraftField.TARGETS], onChange, onPick) }
         item(key = "condition") { ConditionSection(draft, onChange) }
         if (draft.kind == ConditionKind.SCHEDULE) {
-            item(key = "windows") { WindowsSection(draft.windows, shown[DraftField.WINDOWS]) { onChange(draft.copy(windows = it)) } }
+            item(
+                key = "windows"
+            ) { WindowsSection(draft.windows, shown[DraftField.WINDOWS]) { onChange(draft.copy(windows = it)) } }
         }
         if (draft.kind != ConditionKind.SCHEDULE || draft.days != everyDay) {
             item(key = "days") { DaysSection(draft, shown[DraftField.DAYS], onChange) }
@@ -238,7 +240,11 @@ private fun ExtrasSection(draft: RuleDraft, onChange: (RuleDraft) -> Unit, earne
             }
             if (coversApps(targets)) {
                 Divider()
-                SwitchRow("Mute notifications", "Hides notifications of these apps while they are blocked.", draft.mutesNotifications) {
+                SwitchRow(
+                    "Mute notifications",
+                    "Hides notifications of these apps while they are blocked.",
+                    draft.mutesNotifications
+                ) {
                     onChange(draft.copy(mutesNotifications = it))
                 }
             }

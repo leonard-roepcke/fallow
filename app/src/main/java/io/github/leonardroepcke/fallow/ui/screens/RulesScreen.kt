@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,8 +17,10 @@ import io.github.leonardroepcke.fallow.core.Permission
 import io.github.leonardroepcke.fallow.core.Rule
 import io.github.leonardroepcke.fallow.core.RuleTemplate
 import io.github.leonardroepcke.fallow.core.describeInstant
+import io.github.leonardroepcke.fallow.core.describeTarget
 import io.github.leonardroepcke.fallow.core.minutesText
 import io.github.leonardroepcke.fallow.core.ruleProgress
+import io.github.leonardroepcke.fallow.core.shortNames
 import io.github.leonardroepcke.fallow.core.unusedTemplates
 import io.github.leonardroepcke.fallow.core.withRuleEnabled
 import io.github.leonardroepcke.fallow.ui.LocalHub
@@ -63,10 +66,13 @@ private fun RulesContent(changes: Changes) {
                 EmptyState("No rules yet", "A rule limits or blocks apps, websites or parts of an app.")
             }
         }
-        items(config.rules, key = { it.id }) { rule -> RuleCard(rule, config, now, changes) }
+        items(config.rules, key = { it.id }) { rule ->
+            val end = rule.expiresAt
+            if (end == null) RuleCard(rule, config, now, changes) else TemporaryBlock(rule, end, now)
+        }
         val templates = unusedTemplates(config.rules)
         if (templates.isNotEmpty()) item(key = "templates") { Templates(templates) }
-        if (config.rules.any { it.enabled }) item(key = "pause") { PauseSection(now, changes) }
+        if (config.rules.any { it.enabled }) item(key = "pause") { PauseSection(config, now, changes) }
         item(key = "groups") { GroupsSection(config) }
     }
 }
@@ -84,7 +90,7 @@ private fun RuleNotices(config: Config, now: Moment) {
         PendingNotice(config, now)
         if (pausedUntil != null) {
             Notice(
-                text = "All rules are paused. They start again ${describeInstant(pausedUntil, now)}.",
+                text = "Rules are paused, except strict ones. They start again ${describeInstant(pausedUntil, now)}.",
                 tone = NoticeTone.WARNING,
                 action = { Button("Resume now", hub::resumeRules, kind = ButtonKind.SECONDARY, small = true) },
             )
@@ -115,8 +121,22 @@ private fun RuleCard(rule: Rule, config: Config, now: Moment, changes: Changes) 
         }
         if (fraction != null) {
             val color = if (fraction >= 1f) palette.danger else palette.accent
-            ProgressBar(fraction.coerceIn(0f, 1f), Modifier.fillMaxWidth(), color)
+            ProgressBar(fraction.coerceIn(0f, 1f), Modifier.fillMaxWidth().padding(top = Space.s3), color)
         }
+    }
+}
+
+@Composable
+private fun TemporaryBlock(rule: Rule, end: Long, now: Moment) {
+    val hub = LocalHub.current
+    val config by hub.config.collectAsStateWithLifecycle()
+    val apps by hub.apps.collectAsStateWithLifecycle()
+    val name = shortNames(rule.targets.map { describeTarget(it, config, apps) })
+    val until = describeInstant(end, now).removePrefix("at ")
+    Card {
+        Text(name, style = Type.label)
+        Text("Temporary block until $until", style = Type.sm, color = palette.muted)
+        Text("It ends by itself and can't be edited.", style = Type.sm, color = palette.muted)
     }
 }
 
@@ -137,13 +157,17 @@ private fun Templates(templates: List<RuleTemplate>) {
 }
 
 @Composable
-private fun PauseSection(now: Moment, changes: Changes) {
+private fun PauseSection(config: Config, now: Moment, changes: Changes) {
     val hub = LocalHub.current
     val runtime by hub.runtime.collectAsStateWithLifecycle()
     if ((runtime.rulesPausedUntil ?: 0) > now.epochMillis) return
     Stacked {
         SectionHeading("Pause rules")
-        Text("Focus sessions and bedtime keep blocking.", style = Type.sm, color = palette.muted)
+        if (config.strictMode.enabled) {
+            Text("Rules can't be paused while strict mode is on.", color = palette.muted)
+            return@Stacked
+        }
+        Text("Strict rules, focus sessions and bedtime keep blocking.", style = Type.sm, color = palette.muted)
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
             listOf(15, 30, 60).forEach { minutes ->
                 Button(

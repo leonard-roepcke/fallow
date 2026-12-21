@@ -31,6 +31,8 @@ import io.github.leonardroepcke.fallow.ui.kit.Type
 import io.github.leonardroepcke.fallow.ui.kit.WeekdayPicker
 import io.github.leonardroepcke.fallow.ui.kit.palette
 
+private val appOnlyKinds = setOf(ConditionKind.OPEN_LIMIT, ConditionKind.HOURLY_LIMIT)
+
 private fun conditionText(kind: ConditionKind): Pair<String, String> = when (kind) {
     ConditionKind.DAILY_LIMIT -> "Time per day" to "Blocks once the time for the day is used up."
     ConditionKind.HOURLY_LIMIT -> "Time per hour" to "Gives a few minutes that renew at every full hour."
@@ -54,8 +56,8 @@ fun ConditionSection(draft: RuleDraft, onChange: (RuleDraft) -> Unit) {
                 if (chosen) ConditionSettings(draft, onChange)
             }
         }
-        if (draft.kind == ConditionKind.OPEN_LIMIT && !draft.coversEverything && needsAccessibility(draft.targets)) {
-            Notice("Opens are counted for apps, not for websites and in-app sections.", NoticeTone.INFO)
+        if (draft.kind in appOnlyKinds && !draft.coversEverything && needsAccessibility(draft.targets)) {
+            Notice("This kind of rule only counts apps, not websites and in-app sections.", NoticeTone.INFO)
         }
     }
 }

@@ -152,8 +152,10 @@ fun TargetPickerScreen(
         }
         when (kind) {
             TargetKind.APPS -> appItems(choices, query, { query = it }, packagesOf(selected)) { packages ->
-                onChange(selected.filter { it !is Target.App || it.packageName in packages } +
-                    appTargets(packages - packagesOf(selected)))
+                onChange(
+                    selected.filter { it !is Target.App || it.packageName in packages } +
+                        appTargets(packages - packagesOf(selected))
+                )
             }
             TargetKind.GROUPS -> item(key = "groups") { GroupChoices(config, selected, onChange) }
             TargetKind.SITES -> item(key = "sites") { SiteChoices(selected, onChange) }

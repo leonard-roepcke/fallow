@@ -73,7 +73,7 @@ private fun StrictModeContent(changes: Changes) {
         item(key = "pin") {
             PinSection(strict.pinHash != null, changes) { hash ->
                 val message = if (hash == null) "PIN removed." else "PIN saved."
-                edit(message) { it.copy(pinHash = hash) }
+                changes.change(message, verified = true) { it.copy(strictMode = it.strictMode.copy(pinHash = hash)) }
             }
         }
         item(key = "toggle") {
@@ -98,7 +98,10 @@ private fun StrictEffects(strict: StrictMode) {
         }
         SectionHeading("Only after $wait")
         Card {
-            SettingRow("Delete, turn off or weaken a rule", description = "The same goes for bedtime and focus profiles.")
+            SettingRow(
+                "Delete, turn off or weaken a rule",
+                description = "The same goes for bedtime and focus profiles."
+            )
             Divider()
             SettingRow("Shorten the waiting time or turn strict mode off")
             Divider()
@@ -122,7 +125,12 @@ private fun CooldownSection(hours: Int, onChange: (Int) -> Unit) {
     Stacked {
         SectionHeading("Waiting time")
         Text("How long a change that makes something weaker has to wait.", color = palette.muted)
-        Segmented(options.map { it to if (it < 24) "$it h" else "${it / 24} d" }, hours, onChange, Modifier.fillMaxWidth())
+        Segmented(
+            options.map { it to if (it < 24) "$it h" else "${it / 24} d" },
+            hours,
+            onChange,
+            Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -133,14 +141,17 @@ private fun GuardSection(guards: Boolean, onChange: (Boolean) -> Unit) {
         Card {
             SwitchRow(
                 title = "Guard system settings",
-                description = "Closes the settings pages where Fallow could be removed or stopped, while strict mode is on.",
+                description = "In strict mode, closes the settings pages where Fallow could be removed.",
                 checked = guards,
                 onChange = onChange,
             )
         }
         if (guards) {
             PermissionHint(Permission.ACCESSIBILITY, "The guard only works with accessibility access.")
-            PermissionHint(Permission.DEVICE_ADMIN, "Without device admin, Fallow can be uninstalled from the home screen.")
+            PermissionHint(
+                Permission.DEVICE_ADMIN,
+                "Without device admin, the home screen can uninstall Fallow."
+            )
         }
     }
 }
@@ -164,7 +175,7 @@ private fun PinSection(hasPin: Boolean, changes: Changes, onSave: (String?) -> U
             kind = ButtonKind.SECONDARY,
         )
         if (hasPin) {
-            Button("Remove PIN", { onSave(null) }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST)
+            Button("Remove PIN", { changes.guarded { onSave(null) } }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST)
         }
     }
     NewPinSheet(editing, { editing = false }) {

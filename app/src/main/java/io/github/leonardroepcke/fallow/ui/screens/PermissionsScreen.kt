@@ -51,7 +51,7 @@ private fun permissionText(permission: Permission): Pair<String, String> = when 
             "Reads the address bar and recognises Shorts and Reels, so websites and sections can be blocked. " +
             "Also needed to guard settings in strict mode. Nothing it reads is stored except time per website."
     Permission.BATTERY -> "Unrestricted battery" to "Keeps Android from stopping Fallow in the background."
-    Permission.POST_NOTIFICATIONS -> "Notifications" to "For warnings before a limit, the weekly report and focus timer."
+    Permission.POST_NOTIFICATIONS -> "Notifications" to "For warnings before a limit and the weekly report."
     Permission.NOTIFICATION_ACCESS ->
         "Notification access" to "Counts notifications per app and hides those of blocked apps."
     Permission.DND_ACCESS -> "Do not disturb" to "Lets focus and bedtime silence the phone."
@@ -120,7 +120,10 @@ private fun PermissionState(granted: Boolean, onRequest: () -> Unit) {
 }
 
 private fun openAppInfo(context: Context) {
-    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", context.packageName, null)
+    )
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         context.startActivity(intent)
@@ -160,17 +163,19 @@ private fun GreyscaleSection(granted: Boolean) {
                 trailing = { if (granted) Icon(Glyph.CHECK, tint = palette.success) },
             )
             if (!granted) {
-                Text("Turn on USB debugging, connect the phone and run:", style = Type.sm, color = palette.muted)
-                Text(GREYSCALE_COMMAND, style = Type.sm)
-                Button(
-                    text = "Copy command",
-                    onClick = {
-                        copyText(context, GREYSCALE_COMMAND)
-                        toaster.show("Command copied.")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    kind = ButtonKind.SECONDARY,
-                )
+                Stacked {
+                    Text("Turn on USB debugging, connect the phone and run:", style = Type.sm, color = palette.muted)
+                    Text(GREYSCALE_COMMAND, style = Type.sm)
+                    Button(
+                        text = "Copy command",
+                        onClick = {
+                            copyText(context, GREYSCALE_COMMAND)
+                            toaster.show("Command copied.")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        kind = ButtonKind.SECONDARY,
+                    )
+                }
             }
         }
     }
