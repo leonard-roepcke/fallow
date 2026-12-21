@@ -1,0 +1,20 @@
+<resources>
+    <string name="widget_small_name">Screen time</string>
+    <string name="widget_small_description">Screen time today and your goal</string>
+    <string name="widget_medium_name">Top apps</string>
+    <string name="widget_medium_description">Screen time today and your four most used apps</string>
+    <string name="widget_focus_name">Focus</string>
+    <string name="widget_focus_description">Start and stop a focus session</string>
+    <string name="widget_screen_time">Screen time today</string>
+    <string name="widget_no_goal">No goal set</string>
+    <string name="widget_goal">of %1$s</string>
+    <string name="widget_over_goal">%1$s over your goal</string>
+    <string name="widget_no_use">No app use yet</string>
+    <string name="widget_loading">Loading</string>
+    <string name="widget_focus_start">Start</string>
+    <string name="widget_focus_stop">Stop</string>
+    <string name="widget_focus_ready">%1$s of focus</string>
+    <string name="widget_focus_running">Focus time left</string>
+    <string name="widget_focus_break">Break time left</string>
+    <string name="widget_focus_missing">No focus profile</string>
+</resources>
