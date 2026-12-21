@@ -37,10 +37,13 @@ fun strictHold(session: Session, next: Config, today: DayUsage, now: Moment): St
     if (bedtime.strictness == Strictness.STRICT && isBedtime(bedtime, now) && isBedtimeLoosened(before, next)) {
         return "Bedtime is strict and active right now"
     }
-    val focus = session.runtime.focus?.takeIf { it.profile.strictness == Strictness.STRICT } ?: return null
+    return if (loosensStrictFocus(session, next, now)) "A strict focus session is running" else null
+}
+
+fun loosensStrictFocus(session: Session, next: Config, now: Moment): Boolean {
+    val focus = session.runtime.focus?.takeIf { it.profile.strictness == Strictness.STRICT } ?: return false
     val isRunning = focusProgress(focus, now).phase != FocusPhase.DONE
-    if (!isRunning || !isFocusReachReduced(focus.profile, focus.profile, before, next)) return null
-    return "A strict focus session is running"
+    return isRunning && isFocusReachReduced(focus.profile, focus.profile, session.config, next)
 }
 
 fun strictHoldEnd(session: Session, next: Config, today: DayUsage, now: Moment): Long =
