@@ -149,7 +149,7 @@ class GuardService : AccessibilityService(), GuardControls {
     private fun watchContent(packageName: String) {
         if (packageName == contentPackage) return
         contentPackage = packageName
-        val needsContent = packageName in browserPackages || packageName in sectionPackages || packageName in guardedPackages
+        val needsContent = packageName in browserPackages + sectionPackages + guardedPackages
         val content = if (needsContent) AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED else 0
         val types = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOWS_CHANGED or content
         val info = serviceInfo ?: return

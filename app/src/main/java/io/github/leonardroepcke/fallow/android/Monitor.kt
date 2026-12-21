@@ -14,12 +14,14 @@ import io.github.leonardroepcke.fallow.core.SessionMark
 import io.github.leonardroepcke.fallow.core.Verdict
 import io.github.leonardroepcke.fallow.core.Warning
 import io.github.leonardroepcke.fallow.core.currentWarnings
+import io.github.leonardroepcke.fallow.core.focusProgress
 import io.github.leonardroepcke.fallow.core.foregroundsOf
 import io.github.leonardroepcke.fallow.core.judge
 import io.github.leonardroepcke.fallow.core.longestWaitMillis
 import io.github.leonardroepcke.fallow.core.markSessions
 import io.github.leonardroepcke.fallow.core.minutesLeft
 import io.github.leonardroepcke.fallow.core.mutedPackages
+import io.github.leonardroepcke.fallow.core.openSessionStart
 import io.github.leonardroepcke.fallow.core.pollMillis
 import io.github.leonardroepcke.fallow.core.resumedActivities
 import io.github.leonardroepcke.fallow.core.screenOf
@@ -56,7 +58,9 @@ class Monitor(private val application: FallowApplication) {
     private var enforcedAt = 0L
     private var warned = emptySet<Warning>()
     private var evaluateAt = 0L
+    private var settledAt = 0L
     private var widgetsAt = 0L
+    private var widgetPhase: Pair<Long, Long>? = null
 
     @Volatile
     private var isStale = true
@@ -85,14 +89,21 @@ class Monitor(private val application: FallowApplication) {
         if (!power.isInteractive) return rest()
         val now = System.currentTimeMillis()
         val next = readScreen(now)
+        if (screenSince == 0L) sessions = runningSessions(next.packages, now)
         sessions = markSessions(sessions, next.packages + listOfNotNull(coveredPackage(next)), now)
-        val hasChanged = next != screen
-        if (!hasChanged && !isStale && now < evaluateAt) return pauseLength(evaluateAt - now)
+        if (next != screen) settledAt = now + SETTLE_MILLIS
+        if (next == screen && !isStale && now < evaluateAt) return pauseLength(evaluateAt - now)
         isStale = false
         recordTime(next, now)
         val wait = evaluate(next, now)
-        evaluateAt = now + if (hasChanged) minOf(wait, SETTLE_MILLIS) else wait
+        evaluateAt = if (now < settledAt) minOf(now + wait, settledAt) else now + wait
         return pauseLength(evaluateAt - now)
+    }
+
+    private suspend fun runningSessions(packages: List<String>, now: Long): Map<String, SessionMark> {
+        val events = hub.usage.events(now - FIRST_LOOK_MILLIS, now)
+        return packages
+            .associateWith { SessionMark(openSessionStart(events, it) ?: now, now) }
     }
 
     private suspend fun rest(): Long {
@@ -100,6 +111,7 @@ class Monitor(private val application: FallowApplication) {
         isStale = false
         blockedBefore = emptySet()
         upkeep.run(null, null)
+        refreshWidgets(widgetsAt)
         evaluateAt = 0
         return Long.MAX_VALUE
     }
@@ -198,7 +210,9 @@ class Monitor(private val application: FallowApplication) {
     private fun nextBlockName(): String = hub.runtime.value.focus?.profile?.name ?: "Bedtime"
 
     private suspend fun refreshWidgets(now: Long) {
-        if (now - widgetsAt < WIDGET_MILLIS) return
+        val phase = hub.runtime.value.focus?.let { it.startedAt to focusProgress(it, hub.now()).phaseEndsAt }
+        if (phase == widgetPhase && now - widgetsAt < WIDGET_MILLIS) return
+        widgetPhase = phase
         widgetsAt = now
         updateWidgets(application, hub.today.value, hub.config.value, hub.runtime.value, hub.apps.value)
     }

@@ -6,7 +6,13 @@ import java.time.temporal.TemporalAdjusters
 
 data class Effects(val greyscale: Boolean, val silence: Boolean)
 
-fun effectsOf(config: Config, bedtimeNow: Boolean, phase: FocusPhase?, profile: FocusProfile?, usedMillis: Long): Effects {
+fun effectsOf(
+    config: Config,
+    bedtimeNow: Boolean,
+    phase: FocusPhase?,
+    profile: FocusProfile?,
+    usedMillis: Long,
+): Effects {
     val goalMillis = config.goals.dailyScreenMinutes?.let { it * 60_000L }
     val isOverGoal = goalMillis != null && usedMillis > goalMillis
     val focusSilence = phase == FocusPhase.FOCUS && profile?.silencesNotifications == true

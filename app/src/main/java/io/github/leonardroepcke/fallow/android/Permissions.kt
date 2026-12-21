@@ -35,7 +35,9 @@ class Permissions(private val context: Context) {
         Permission.ACCESSIBILITY -> isGuardEnabled()
         Permission.POST_NOTIFICATIONS -> notificationManager.areNotificationsEnabled()
         Permission.NOTIFICATION_ACCESS -> notificationManager.isNotificationListenerAccessGranted(listener)
-        Permission.BATTERY -> context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        Permission.BATTERY -> context.getSystemService(
+            PowerManager::class.java
+        ).isIgnoringBatteryOptimizations(packageName)
         Permission.DEVICE_ADMIN -> context.getSystemService(DevicePolicyManager::class.java).isAdminActive(admin)
         Permission.DND_ACCESS -> notificationManager.isNotificationPolicyAccessGranted
         Permission.SECURE_SETTINGS -> hasPermission(Manifest.permission.WRITE_SECURE_SETTINGS)

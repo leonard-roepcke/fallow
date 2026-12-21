@@ -11,6 +11,7 @@ import io.github.leonardroepcke.fallow.core.Decision
 import io.github.leonardroepcke.fallow.core.Foreground
 import io.github.leonardroepcke.fallow.core.Permission
 import io.github.leonardroepcke.fallow.core.Verdict
+import io.github.leonardroepcke.fallow.core.guardBlock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +41,7 @@ class Blocker(private val application: FallowApplication) {
     }
 
     fun showGuard(packageName: String) {
-        val block = Decision.Block(
+        val block = guardBlock(application.hub.config.value) ?: Decision.Block(
             cause = Cause.ByGuard,
             subject = "guard",
             reason = application.getString(R.string.guard_reason),

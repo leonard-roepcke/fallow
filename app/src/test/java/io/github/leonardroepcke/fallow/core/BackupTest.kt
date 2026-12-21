@@ -6,9 +6,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BackupTest {
-    private val rule = Rule("one", "Videos", listOf(Target.EveryApp, Target.InApp(Section.YOUTUBE_SHORTS)), Condition.HourlyLimit(5))
+    private val rule =
+        Rule("one", "Videos", listOf(Target.EveryApp, Target.InApp(Section.YOUTUBE_SHORTS)), Condition.HourlyLimit(5))
     private val config = Config(rules = listOf(rule), strictMode = StrictMode(enabled = true, pinHash = "secret-hash"))
-    private val usage = DayUsage("2026-03-10", mapOf("app.a" to AppUsage("app.a", 5)), sections = mapOf(Section.YOUTUBE_SHORTS to 3L))
+    private val usage =
+        DayUsage("2026-03-10", mapOf("app.a" to AppUsage("app.a", 5)), sections = mapOf(Section.YOUTUBE_SHORTS to 3L))
 
     @Test
     fun `survives a round trip without the pin`() {

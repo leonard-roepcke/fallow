@@ -22,7 +22,11 @@ class WatchingTest {
 
     @Test
     fun `reading the last event again changes nothing`() {
-        val changes = listOf(ActivityChange(1, feed, true), ActivityChange(2, feed, false), ActivityChange(2, other, true))
+        val changes = listOf(
+            ActivityChange(1, feed, true),
+            ActivityChange(2, feed, false),
+            ActivityChange(2, other, true)
+        )
         val once = resumedActivities(emptyList(), changes)
         assertEquals(once, resumedActivities(once, changes.drop(1)))
     }

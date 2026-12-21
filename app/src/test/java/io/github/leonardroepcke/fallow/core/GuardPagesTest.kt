@@ -26,7 +26,8 @@ class GuardPagesTest {
         assertTrue(guarded(page("com.android.settings", header("App info"), header("Fallow"), row("Force stop"))))
         assertTrue(guarded(page("com.android.settings", header("Fallow reads which app is open and more"))))
         assertTrue(guarded(page("com.android.settings", header("Keeps Fallow installed"))))
-        val linkedHeader = PageText("Fallow", interactive = true, viewId = "com.android.settings:id/entity_header_title")
+        val linkedHeader =
+            PageText("Fallow", interactive = true, viewId = "com.android.settings:id/entity_header_title")
         assertTrue(guarded(page("com.android.settings", linkedHeader)))
     }
 

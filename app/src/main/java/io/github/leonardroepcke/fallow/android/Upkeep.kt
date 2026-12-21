@@ -48,7 +48,7 @@ class Upkeep(private val application: FallowApplication) {
     private fun announceFocus() {
         val focus = hub.runtime.value.focus
         val progress = focus?.let { focusProgress(it, hub.now()) }
-        val after = if (focus == null || progress == null) null else PhaseMark(focus.startedAt, progress.round, progress.phase)
+        val after = focus?.let { active -> progress?.let { PhaseMark(active.startedAt, it.round, it.phase) } }
         val before = savedPhase()
         if (after == before) return
         savePhase(after?.takeIf { it.phase != FocusPhase.DONE })

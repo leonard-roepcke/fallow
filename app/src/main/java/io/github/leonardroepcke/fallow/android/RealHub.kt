@@ -169,7 +169,13 @@ class RealHub(context: Context, private val scope: CoroutineScope) : Hub {
         val now = now()
         val phase = current.runtime.focus?.let { focusProgress(it, now).phase }
         val bedtimeNow = isBedtime(current.config.bedtime, now)
-        return isStrictBlockRunning(current.config, current.runtime.focus, phase, bedtimeNow, now) { config, foreground ->
+        return isStrictBlockRunning(
+            current.config,
+            current.runtime.focus,
+            phase,
+            bedtimeNow,
+            now
+        ) { config, foreground ->
             decide(config, current.runtime.copy(focus = null), today.value, foreground, now)
         }
     }

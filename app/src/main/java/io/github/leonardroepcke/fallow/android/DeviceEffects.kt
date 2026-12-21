@@ -9,7 +9,11 @@ import androidx.core.content.edit
 import io.github.leonardroepcke.fallow.core.Effects
 import io.github.leonardroepcke.fallow.core.Permission
 
-class DeviceEffects(private val context: Context, private val access: Permissions, private val marks: SharedPreferences) {
+class DeviceEffects(
+    context: Context,
+    private val access: Permissions,
+    private val marks: SharedPreferences,
+) {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val resolver = context.contentResolver
 
