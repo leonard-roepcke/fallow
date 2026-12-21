@@ -40,6 +40,7 @@ import io.github.leonardroepcke.fallow.core.isFirm
 import io.github.leonardroepcke.fallow.core.isTyped
 import io.github.leonardroepcke.fallow.core.matchesPhrase
 import io.github.leonardroepcke.fallow.core.minutesText
+import io.github.leonardroepcke.fallow.core.timesText
 import io.github.leonardroepcke.fallow.ui.LocalHub
 import io.github.leonardroepcke.fallow.ui.kit.AppIcon
 import io.github.leonardroepcke.fallow.ui.kit.Button
@@ -98,7 +99,7 @@ private fun BlockFacts(block: Decision.Block, packageName: String) {
     ) {
         AppIcon(packageName, size = Space.s8)
         Text(name, Modifier.semantics { heading() }, Type.title, align = TextAlign.Center)
-        (block.cause as? Cause.ByRule)?.let {
+        (block.cause as? Cause.ByRule)?.takeIf { it.rule.name != name }?.let {
             Text(it.rule.name, style = Type.label, color = palette.muted, align = TextAlign.Center)
         }
         Text(block.reason, align = TextAlign.Center)
@@ -106,7 +107,7 @@ private fun BlockFacts(block: Decision.Block, packageName: String) {
             Text("Available again ${describeInstant(until, now)}", style = Type.label, align = TextAlign.Center)
         }
         if (usage != null && block.cause != Cause.ByGuard) {
-            val text = "Today: ${formatDuration(usage.millis)}, opened ${usage.opens} times"
+            val text = "Today: ${formatDuration(usage.millis)}, opened ${timesText(usage.opens)}"
             Text(text, style = Type.sm, color = palette.muted, align = TextAlign.Center)
         }
     }
