@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.leonardroepcke.fallow.core.Permission
 import io.github.leonardroepcke.fallow.core.StrictMode
 import io.github.leonardroepcke.fallow.core.hashPin
+import io.github.leonardroepcke.fallow.core.hoursText
 import io.github.leonardroepcke.fallow.core.pinProblem
 import io.github.leonardroepcke.fallow.ui.LocalHub
 import io.github.leonardroepcke.fallow.ui.LocalNavigator
@@ -33,13 +34,6 @@ import io.github.leonardroepcke.fallow.ui.kit.TextInput
 import io.github.leonardroepcke.fallow.ui.kit.palette
 
 private val cooldowns = listOf(1, 6, 12, 24, 48, 72)
-
-private fun hoursText(hours: Int): String = when {
-    hours == 1 -> "1 hour"
-    hours == 24 -> "1 day"
-    hours % 24 == 0 -> "${hours / 24} days"
-    else -> "$hours hours"
-}
 
 @Composable
 fun StrictModeScreen() {
@@ -103,13 +97,15 @@ private fun StrictEffects(strict: StrictMode) {
                 description = "The same goes for bedtime and focus profiles."
             )
             Divider()
-            SettingRow("Shorten the waiting time or turn strict mode off")
+            SettingRow("Change the PIN, shorten the waiting time or turn strict mode off")
             Divider()
             SettingRow("Ignore more apps")
         }
-        if (strict.guardsSettings) {
-            SectionHeading("Not possible")
-            Card {
+        SectionHeading("Not possible")
+        Card {
+            SettingRow("Pause all rules")
+            if (strict.guardsSettings) {
+                Divider()
                 SettingRow(
                     title = "Remove Fallow or its permissions in system settings",
                     description = "Turn strict mode off first and wait $wait. Then you can uninstall it.",
@@ -124,7 +120,7 @@ private fun CooldownSection(hours: Int, onChange: (Int) -> Unit) {
     val options = (cooldowns + hours).distinct().sorted()
     Stacked {
         SectionHeading("Waiting time")
-        Text("How long a change that makes something weaker has to wait.", color = palette.muted)
+        Text("How long a change that makes a block weaker has to wait. Also used for strict rules without an end.", color = palette.muted)
         Segmented(
             options.map { it to if (it < 24) "$it h" else "${it / 24} d" },
             hours,

@@ -56,6 +56,24 @@ class DraftsTest {
     }
 
     @Test
+    fun onlyPermanentBlocksHaveNoEnd() {
+        val always = RuleDraft("one", kind = ConditionKind.ALWAYS)
+        assertTrue(hasNoEnd(always))
+        assertFalse(hasNoEnd(always.copy(days = setOf(Weekday.MONDAY))))
+        assertFalse(hasNoEnd(always.copy(expiresAt = 5)))
+        assertTrue(hasNoEnd(always.copy(kind = ConditionKind.SCHEDULE, windows = listOf(TimeWindow(0, 0)))))
+        assertFalse(hasNoEnd(always.copy(kind = ConditionKind.SCHEDULE)))
+    }
+
+    @Test
+    fun expiryAndAppOnlyKindsAreRespected() {
+        val temporary = chatRule(Condition.Always).copy(expiresAt = 5)
+        assertEquals(temporary, ruleOf(draftOf(temporary), Config(), apps))
+        val site = RuleDraft("one", targets = listOf(Target.Site("reddit.com")), kind = ConditionKind.OPEN_LIMIT)
+        assertEquals(setOf(DraftField.TARGETS), ruleProblems(site).keys)
+    }
+
+    @Test
     fun problemsNameTheField() {
         assertEquals(setOf(DraftField.TARGETS), ruleProblems(RuleDraft("one")).keys)
         val windows = RuleDraft("one", coversEverything = true, kind = ConditionKind.SCHEDULE, windows = emptyList())

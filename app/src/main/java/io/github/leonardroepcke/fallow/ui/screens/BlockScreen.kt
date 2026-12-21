@@ -36,6 +36,7 @@ import io.github.leonardroepcke.fallow.core.Decision
 import io.github.leonardroepcke.fallow.core.describeInstant
 import io.github.leonardroepcke.fallow.core.earnedOptions
 import io.github.leonardroepcke.fallow.core.formatDuration
+import io.github.leonardroepcke.fallow.core.isFirm
 import io.github.leonardroepcke.fallow.core.isTyped
 import io.github.leonardroepcke.fallow.core.matchesPhrase
 import io.github.leonardroepcke.fallow.core.minutesText
@@ -113,11 +114,12 @@ private fun BlockFacts(block: Decision.Block, packageName: String) {
 
 @Composable
 private fun BlockOptions(block: Decision.Block, onGrant: (Int, Boolean) -> Unit) {
+    val config by LocalHub.current.config.collectAsStateWithLifecycle()
     when (val bypass = block.bypass) {
         is Bypass.Wait -> WaitOption(bypass) { onGrant(it, false) }
         is Bypass.Challenge -> ChallengeOption(bypass) { onGrant(it, false) }
         Bypass.None -> Text(
-            "There is no extra time for this block now.",
+            if (isFirm(block, config)) "Today's extra minutes are used up." else "This block is strict. There is no way past it.",
             style = Type.sm,
             color = palette.muted,
             align = TextAlign.Center,
@@ -166,7 +168,7 @@ private fun WaitOption(bypass: Bypass.Wait, onGrant: (Int) -> Unit) {
     val title = if (opensOnly) "Open it anyway" else "More time"
     when {
         left > 0 -> OptionCard(title, "Possible in $left s. The countdown starts again if you leave this screen.") {}
-        opensOnly -> Button("Open the app", { onGrant(0) }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
+        opensOnly -> Button("Open", { onGrant(0) }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
         else -> OptionCard(title, "How long do you need?") { MinuteButtons(bypass.minuteOptions, onGrant) }
     }
 }

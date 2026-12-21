@@ -12,6 +12,13 @@ private val longDate = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH)
 
 fun minutesText(minutes: Int): String = if (minutes == 0) "0 min" else formatDuration(minutes * MINUTE_MILLIS)
 
+fun hoursText(hours: Int): String = when {
+    hours == 1 -> "1 hour"
+    hours == 24 -> "1 day"
+    hours > 0 && hours % 24 == 0 -> "${hours / 24} days"
+    else -> "$hours hours"
+}
+
 fun dayName(day: Weekday): String = day.name.lowercase(Locale.ENGLISH).replaceFirstChar(Char::uppercaseChar)
 
 fun joinNames(names: List<String>, conjunction: String = "and"): String = when (names.size) {
@@ -79,7 +86,7 @@ fun countdownText(millis: Long): String {
 fun describeResult(result: ChangeResult, appliedMessage: String?, now: Moment): String? = when (result) {
     ChangeResult.Applied -> appliedMessage
     is ChangeResult.Delayed ->
-        "Strict mode is on, so this applies ${describeInstant(result.appliesAt, now)}. Nothing changes until then."
+        "This makes a block weaker, so it applies ${describeInstant(result.appliesAt, now)}. Nothing changes until then."
     is ChangeResult.Refused -> "Not changed. ${result.reason.trimEnd('.')}."
 }
 

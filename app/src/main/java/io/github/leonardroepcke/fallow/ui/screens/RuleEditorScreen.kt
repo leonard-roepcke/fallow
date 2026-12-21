@@ -24,6 +24,8 @@ import io.github.leonardroepcke.fallow.core.coversApps
 import io.github.leonardroepcke.fallow.core.draftFrom
 import io.github.leonardroepcke.fallow.core.draftOf
 import io.github.leonardroepcke.fallow.core.everyDay
+import io.github.leonardroepcke.fallow.core.hasNoEnd
+import io.github.leonardroepcke.fallow.core.hoursText
 import io.github.leonardroepcke.fallow.core.needsAccessibility
 import io.github.leonardroepcke.fallow.core.packagesOf
 import io.github.leonardroepcke.fallow.core.ruleOf
@@ -40,6 +42,8 @@ import io.github.leonardroepcke.fallow.ui.kit.ButtonKind
 import io.github.leonardroepcke.fallow.ui.kit.Card
 import io.github.leonardroepcke.fallow.ui.kit.Divider
 import io.github.leonardroepcke.fallow.ui.kit.HoldButton
+import io.github.leonardroepcke.fallow.ui.kit.Notice
+import io.github.leonardroepcke.fallow.ui.kit.NoticeTone
 import io.github.leonardroepcke.fallow.ui.kit.SectionHeading
 import io.github.leonardroepcke.fallow.ui.kit.Segmented
 import io.github.leonardroepcke.fallow.ui.kit.Text
@@ -213,6 +217,14 @@ private fun LazyListScope.bypassItems(draft: RuleDraft, onChange: (RuleDraft) ->
             Stacked {
                 SectionHeading("When it blocks")
                 StrictnessOptions(draft.strictness, draft.extraMinutesPerDay) { onChange(draft.copy(strictness = it)) }
+                if (draft.strictness == Strictness.STRICT && hasNoEnd(draft)) {
+                    val wait = hoursText(config.strictMode.cooldownHours)
+                    Notice(
+                        "This rule never ends. To delete it or make it weaker later, you have to wait $wait, " +
+                            "also when strict mode is off.",
+                        NoticeTone.WARNING,
+                    )
+                }
             }
         }
     }

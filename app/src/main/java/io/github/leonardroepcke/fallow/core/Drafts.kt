@@ -101,6 +101,23 @@ fun ruleOf(draft: RuleDraft, config: Config, apps: List<AppInfo>): Rule = Rule(
     expiresAt = draft.expiresAt,
 )
 
+fun hasNoEnd(draft: RuleDraft): Boolean {
+    if (draft.expiresAt != null || draft.days != everyDay) return false
+    val wholeDays = draft.windows.filter { it.startMinute == it.endMinute }.flatMap { it.days }.toSet()
+    return when (draft.kind) {
+        ConditionKind.ALWAYS -> true
+        ConditionKind.SCHEDULE -> wholeDays == everyDay
+        else -> false
+    }
+}
+
+fun isFirm(block: Decision.Block, config: Config): Boolean = when (val cause = block.cause) {
+    is Cause.ByRule -> cause.rule.strictness == Strictness.FIRM
+    is Cause.ByFocus -> cause.focus.profile.strictness == Strictness.FIRM
+    Cause.ByBedtime -> config.bedtime.strictness == Strictness.FIRM
+    Cause.ByGuard -> false
+}
+
 private fun windowsProblem(draft: RuleDraft): String? = when {
     draft.kind != ConditionKind.SCHEDULE -> null
     draft.windows.isEmpty() -> "Add at least one time window."
