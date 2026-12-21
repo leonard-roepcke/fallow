@@ -1,0 +1,37 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_shortcut_focus"
+        android:shortcutId="focus"
+        android:shortcutShortLabel="@string/shortcut_focus">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.leonardroepcke.fallow.android.ShortcutActivity"
+            android:targetPackage="io.github.leonardroepcke.fallow" />
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/ic_shortcut_stats"
+        android:shortcutId="stats"
+        android:shortcutShortLabel="@string/shortcut_stats">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.leonardroepcke.fallow.MainActivity"
+            android:targetPackage="io.github.leonardroepcke.fallow">
+            <extra
+                android:name="route"
+                android:value="stats" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/ic_shortcut_rules"
+        android:shortcutId="rules"
+        android:shortcutShortLabel="@string/shortcut_rules">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.leonardroepcke.fallow.MainActivity"
+            android:targetPackage="io.github.leonardroepcke.fallow">
+            <extra
+                android:name="route"
+                android:value="rules" />
+        </intent>
+    </shortcut>
+</shortcuts>
