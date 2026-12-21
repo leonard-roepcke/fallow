@@ -32,9 +32,14 @@ class Changes(
         describeResult(result, message, hub.now())?.let(show)
     }
 
-    fun change(message: String? = null, onResult: (ChangeResult) -> Unit = {}, transform: (Config) -> Config) {
+    fun change(
+        message: String? = null,
+        onResult: (ChangeResult) -> Unit = {},
+        verified: Boolean = false,
+        transform: (Config) -> Config,
+    ) {
         val current = hub.config.value
-        guardedIf(isLoosening(current, transform(current))) {
+        guardedIf(!verified && isLoosening(current, transform(current))) {
             val result = hub.change(transform)
             report(result, message)
             onResult(result)

@@ -80,7 +80,7 @@ fun describeResult(result: ChangeResult, appliedMessage: String?, now: Moment): 
     ChangeResult.Applied -> appliedMessage
     is ChangeResult.Delayed ->
         "Strict mode is on, so this applies ${describeInstant(result.appliesAt, now)}. Nothing changes until then."
-    is ChangeResult.Refused -> "Not changed. ${result.reason}"
+    is ChangeResult.Refused -> "Not changed. ${result.reason.trimEnd('.')}."
 }
 
 private fun subjectOf(rule: Rule, config: Config, apps: List<AppInfo>): String {

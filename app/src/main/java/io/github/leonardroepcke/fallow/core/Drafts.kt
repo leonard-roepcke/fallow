@@ -28,6 +28,7 @@ data class RuleDraft(
     val acceptsEarnedTime: Boolean = false,
     val mutesNotifications: Boolean = false,
     val enabled: Boolean = true,
+    val expiresAt: Long? = null,
 )
 
 fun draftOf(rule: Rule): RuleDraft {
@@ -43,6 +44,7 @@ fun draftOf(rule: Rule): RuleDraft {
         acceptsEarnedTime = rule.acceptsEarnedTime,
         mutesNotifications = rule.mutesNotifications,
         enabled = rule.enabled,
+        expiresAt = rule.expiresAt,
     )
     return withCondition(base, rule.condition)
 }
@@ -96,6 +98,7 @@ fun ruleOf(draft: RuleDraft, config: Config, apps: List<AppInfo>): Rule = Rule(
     acceptsEarnedTime = draft.acceptsEarnedTime,
     mutesNotifications = draft.mutesNotifications,
     enabled = draft.enabled,
+    expiresAt = draft.expiresAt,
 )
 
 private fun windowsProblem(draft: RuleDraft): String? = when {
@@ -105,9 +108,18 @@ private fun windowsProblem(draft: RuleDraft): String? = when {
     else -> null
 }
 
+private fun targetsProblem(draft: RuleDraft): String? {
+    val countsApps = draft.kind == ConditionKind.HOURLY_LIMIT || draft.kind == ConditionKind.OPEN_LIMIT
+    return when {
+        draft.coversEverything -> null
+        draft.targets.isEmpty() -> "Choose at least one app, group, website or section."
+        countsApps && !coversApps(draft.targets) -> "This kind of rule needs an app. Add one or choose time per day."
+        else -> null
+    }
+}
+
 fun ruleProblems(draft: RuleDraft): Map<DraftField, String> {
-    val targets = "Choose at least one app, group, website or section."
-        .takeIf { !draft.coversEverything && draft.targets.isEmpty() }
+    val targets = targetsProblem(draft)
     val days = "Choose at least one day.".takeIf { draft.days.isEmpty() }
     return listOfNotNull(
         targets?.let { DraftField.TARGETS to it },
@@ -296,7 +308,7 @@ fun daysOfWeekUntil(today: String): Set<String> =
 fun focusEndsAt(focus: ActiveFocus): Long {
     val profile = focus.profile
     val minutes = profile.focusMinutes * profile.rounds + profile.breakMinutes * (profile.rounds - 1)
-    return focus.startedAt + minutes * 60_000L
+    return focus.startedAt + minutes * MINUTE_MILLIS
 }
 
 fun pinProblem(pin: String, repeated: String): String? = when {
