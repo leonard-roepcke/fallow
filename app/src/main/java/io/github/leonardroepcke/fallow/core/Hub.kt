@@ -2,7 +2,17 @@ package io.github.leonardroepcke.fallow.core
 
 import kotlinx.coroutines.flow.StateFlow
 
-enum class Permission { USAGE_ACCESS, OVERLAY, ACCESSIBILITY, POST_NOTIFICATIONS, NOTIFICATION_ACCESS, BATTERY, DEVICE_ADMIN, DND_ACCESS, SECURE_SETTINGS }
+enum class Permission {
+    USAGE_ACCESS,
+    OVERLAY,
+    ACCESSIBILITY,
+    POST_NOTIFICATIONS,
+    NOTIFICATION_ACCESS,
+    BATTERY,
+    DEVICE_ADMIN,
+    DND_ACCESS,
+    SECURE_SETTINGS,
+}
 
 sealed interface ChangeResult {
     data object Applied : ChangeResult

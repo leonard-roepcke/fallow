@@ -331,6 +331,7 @@ private fun wrapLine(line: String): List<String> {
     if (line.length <= lineWidth) return listOf(line)
     return line.split(" ").fold(emptyList()) { lines, word ->
         val last = lines.lastOrNull()
-        if (last == null || last.length + 1 + word.length > lineWidth) lines + word else lines.dropLast(1) + "$last $word"
+        val startsLine = last == null || last.length + 1 + word.length > lineWidth
+        if (startsLine) lines + word else lines.dropLast(1) + "$last $word"
     }
 }
