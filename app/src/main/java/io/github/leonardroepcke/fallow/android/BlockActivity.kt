@@ -81,6 +81,7 @@ class BlockActivity : ComponentActivity() {
             packageName = block.foreground.packageName,
             onGrant = { minutes, useEarnedTime -> grant(block, minutes, useEarnedTime) },
             onLeave = ::leave,
+            site = block.foreground.site,
         )
     }
 

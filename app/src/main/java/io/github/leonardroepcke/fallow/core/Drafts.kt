@@ -83,7 +83,7 @@ private fun targetsOf(draft: RuleDraft): List<Target> =
 fun suggestedName(draft: RuleDraft, config: Config, apps: List<AppInfo>): String {
     val targets = targetsOf(draft)
     if (targets.isEmpty()) return "New rule"
-    return shortNames(targets.map { describeTarget(it, config, apps) }).replaceFirstChar(Char::uppercaseChar)
+    return shortNames(targets.map { describeTarget(it, config, apps) })
 }
 
 fun ruleOf(draft: RuleDraft, config: Config, apps: List<AppInfo>): Rule = Rule(

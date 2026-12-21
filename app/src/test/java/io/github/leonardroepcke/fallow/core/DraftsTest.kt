@@ -24,6 +24,12 @@ private fun chatRule(condition: Condition, strictness: Strictness = Strictness.S
 
 class DraftsTest {
     @Test
+    fun siteNamesKeepTheirCase() {
+        val draft = RuleDraft("site", targets = listOf(Target.Site("en.wikipedia.org")))
+        assertEquals("en.wikipedia.org", suggestedName(draft, Config(), apps))
+    }
+
+    @Test
     fun everyConditionSurvivesTheEditor() {
         val conditions = listOf(
             Condition.Always,

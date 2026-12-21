@@ -62,6 +62,7 @@ fun BlockScreen(
     packageName: String,
     onGrant: (minutes: Int, useEarnedTime: Boolean) -> Unit,
     onLeave: () -> Unit,
+    site: String? = null,
 ) {
     val config by LocalHub.current.config.collectAsStateWithLifecycle()
     if (LocalOnBackPressedDispatcherOwner.current != null) BackHandler(onBack = onLeave)
@@ -76,7 +77,7 @@ fun BlockScreen(
                 verticalArrangement = Arrangement.spacedBy(Space.s5, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                BlockFacts(block, packageName)
+                BlockFacts(block, packageName, site)
                 if (block.cause != Cause.ByGuard) BlockOptions(block, onGrant)
             }
             Button("Leave", onLeave, Modifier.widthIn(max = contentWidth).fillMaxWidth())
@@ -85,13 +86,13 @@ fun BlockScreen(
 }
 
 @Composable
-private fun BlockFacts(block: Decision.Block, packageName: String) {
+private fun BlockFacts(block: Decision.Block, packageName: String, site: String?) {
     val hub = LocalHub.current
     val apps by hub.apps.collectAsStateWithLifecycle()
     val today by hub.today.collectAsStateWithLifecycle()
     val now by rememberNow(5000)
-    val name = apps.firstOrNull { it.packageName == packageName }?.label ?: "This app"
-    val usage = today.apps[packageName]
+    val name = site ?: apps.firstOrNull { it.packageName == packageName }?.label ?: "This app"
+    val usage = today.apps[packageName]?.takeIf { site == null }
     val until = block.until
     Column(
         verticalArrangement = Arrangement.spacedBy(Space.s2),
