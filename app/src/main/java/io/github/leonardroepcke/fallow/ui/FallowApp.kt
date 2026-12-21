@@ -9,6 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.SaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,13 +50,23 @@ private val tabs = listOf(
 private fun pushed(stack: List<Route>, route: Route): List<Route> =
     if (tabs.any { it.first == route }) listOf(Route.Today, route).distinct() else stack + route
 
+private fun closedRoutes(before: List<Route>, after: List<Route>): List<Route> =
+    before.filter { route -> route !in after && tabs.none { it.first == route } }
+
 @Composable
 fun FallowApp(hub: Hub, startRoute: Route = Route.Today) {
     val config by hub.config.collectAsStateWithLifecycle()
     val initial = if (config.preferences.onboardingDone) pushed(emptyList(), startRoute) else listOf(Route.Onboarding)
-    var stack by remember(startRoute, config.preferences.onboardingDone) { mutableStateOf(initial) }
-    val navigator = remember {
-        Navigator(open = { stack = pushed(stack, it) }, back = { if (stack.size > 1) stack = stack.dropLast(1) })
+    var stack by rememberSaveable(startRoute, config.preferences.onboardingDone, stateSaver = routesSaver) {
+        mutableStateOf(initial)
+    }
+    val saved = rememberSaveableStateHolder()
+    val navigator = remember(startRoute, config.preferences.onboardingDone) {
+        val show = { next: List<Route> ->
+            closedRoutes(stack, next).forEach { saved.removeState(it.toString()) }
+            stack = next
+        }
+        Navigator(open = { show(pushed(stack, it)) }, back = { if (stack.size > 1) show(stack.dropLast(1)) })
     }
     val toaster = remember { Toaster() }
     BackHandler(enabled = stack.size > 1) { navigator.back() }
@@ -64,14 +76,13 @@ fun FallowApp(hub: Hub, startRoute: Route = Route.Today) {
             LocalNavigator provides navigator,
             LocalToaster provides toaster,
         ) {
-            Shell(stack.last(), navigator, toaster)
+            Shell(stack.last(), navigator, toaster, saved)
         }
     }
 }
 
 @Composable
-private fun Shell(route: Route, navigator: Navigator, toaster: Toaster) {
-    val saved = rememberSaveableStateHolder()
+private fun Shell(route: Route, navigator: Navigator, toaster: Toaster, saved: SaveableStateHolder) {
     val tab = tabs.firstOrNull { it.first == route }
     Box(Modifier.fillMaxSize().background(palette.background)) {
         saved.SaveableStateProvider(route.toString()) { RouteContent(route) }
@@ -96,7 +107,7 @@ private fun RouteContent(route: Route) {
         Route.Focus -> FocusScreen()
         Route.Settings -> SettingsScreen()
         is Route.AppDetail -> AppDetailScreen(route.packageName)
-        is Route.RuleEditor -> RuleEditorScreen(route.ruleId, route.presetPackage)
+        is Route.RuleEditor -> RuleEditorScreen(route.ruleId, route.presetPackage, route.template)
         is Route.GroupEditor -> GroupEditorScreen(route.groupId)
         is Route.ProfileEditor -> ProfileEditorScreen(route.profileId)
         Route.Bedtime -> BedtimeScreen()

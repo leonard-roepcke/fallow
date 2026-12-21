@@ -1,13 +1,17 @@
 package io.github.leonardroepcke.fallow.ui.kit
 
+import android.view.Window
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -19,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import io.github.leonardroepcke.fallow.R
 import io.github.leonardroepcke.fallow.core.Appearance
 
@@ -44,6 +49,9 @@ data class Palette(
     val dangerSoft: Color get() = danger.copy(alpha = 0.12f).compositeOver(surface)
     val successSoft: Color get() = success.copy(alpha = 0.13f).compositeOver(surface)
     val warningSoft: Color get() = warning.copy(alpha = 0.14f).compositeOver(surface)
+    val infoSoft: Color get() = info.copy(alpha = 0.12f).compositeOver(surface)
+    val barMuted: Color get() = accent.copy(alpha = 0.35f).compositeOver(surfaceMuted)
+    val shadow: Color get() = if (isDark) Color.Black.copy(alpha = 0.45f) else ink.copy(alpha = 0.14f)
 }
 
 val mossPalette = Palette(
@@ -142,7 +150,19 @@ fun FallowTheme(appearance: Appearance = Appearance.SYSTEM, content: @Composable
         Appearance.LIGHT -> false
         Appearance.DARK -> true
     }
+    SystemBarIcons(LocalActivity.current?.window, dark)
     CompositionLocalProvider(LocalPalette provides if (dark) nightPalette else mossPalette, content = content)
+}
+
+@Composable
+internal fun SystemBarIcons(window: Window?, dark: Boolean) {
+    val view = LocalView.current
+    SideEffect {
+        if (window == null) return@SideEffect
+        val bars = WindowCompat.getInsetsController(window, view)
+        bars.isAppearanceLightStatusBars = !dark
+        bars.isAppearanceLightNavigationBars = !dark
+    }
 }
 
 @Composable
