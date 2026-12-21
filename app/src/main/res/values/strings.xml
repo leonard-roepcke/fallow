@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">Fallow</string>
+    <string name="guard_summary">Blocks apps at once and recognises websites and short videos</string>
+    <string name="guard_description">Fallow uses this service to see which app is open, which website the address bar of a browser shows, and whether a short video feed such as Shorts or Reels is on screen. It needs this to block them and to count their time. In strict mode it also closes the system pages that would switch Fallow off. Nothing you type is read or stored, and Fallow has no internet access.</string>
+    <string name="guard_reason">Strict mode protects this page. Loosen strict mode in Fallow first.</string>
+    <string name="admin_description">Keeps Fallow from being uninstalled until you switch this off. Fallow uses no other administrator rights.</string>
+    <string name="admin_disable_warning">Without this, Fallow and its limits can be uninstalled at any time.</string>
+    <string name="permission_page_missing">This device has no page for this permission</string>
+    <string name="adb_command_copied">Command copied. Run it on a computer with adb.</string>
+    <string name="channel_status">Screen time today</string>
+    <string name="channel_quiet">Running in the background</string>
+    <string name="channel_warnings">Limit warnings</string>
+    <string name="channel_focus">Focus phases</string>
+    <string name="channel_report">Weekly report</string>
+    <string name="status_quiet">Fallow is running</string>
+    <string name="focus_finished">%1$s finished</string>
+    <string name="focus_focused">Focused for %1$s</string>
+    <string name="focus_started">%1$s started</string>
+    <string name="focus_until">Focus until %1$s</string>
+    <string name="break_started">Break</string>
+    <string name="break_until">Until %1$s</string>
+    <string name="break_over">Break over</string>
+    <string name="report_ready">Your week</string>
+    <string name="tile_focus">Focus</string>
+    <string name="no_profile">No focus profile yet</string>
+    <string name="shortcut_focus">Start focus</string>
+    <string name="shortcut_stats">Stats</string>
+    <string name="shortcut_rules">Rules</string>
+    <string name="command_permission">Run Fallow commands</string>
+    <string name="command_permission_description">Lets an app signed by the same developer read screen time and change limits in Fallow.</string>
 </resources>

@@ -1,0 +1,12 @@
+<resources>
+    <color name="background">#FFF3EFE6</color>
+    <color name="surface">#FFFFFDF8</color>
+    <color name="surface_muted">#FFEBE6DA</color>
+    <color name="ink">#FF2F3A1F</color>
+    <color name="muted">#FF62664F</color>
+    <color name="line">#FFDDD5C3</color>
+    <color name="line_strong">#FF928669</color>
+    <color name="accent">#FF5A6B3A</color>
+    <color name="on_accent">#FFFFFDF8</color>
+    <color name="danger">#FFB4452F</color>
+</resources>
