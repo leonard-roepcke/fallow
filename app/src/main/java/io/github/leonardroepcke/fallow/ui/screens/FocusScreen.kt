@@ -190,7 +190,7 @@ private fun StartCard(profile: FocusProfile, onStart: (FocusProfile) -> Unit) {
 
 @Composable
 private fun FocusTotals(config: Config, runtime: RuntimeState, now: Moment, today: String) {
-    val running = runtime.focus?.let { focusProgress(it, now).focusedMillis } ?: 0
+    val running = runtime.focus?.let { focusProgress(it, now).focusedMillis } ?: 0L
     val todayMillis = focusedMillis(runtime.focusLog, setOf(today)) + running
     val weekMillis = focusedMillis(runtime.focusLog, daysOfWeekUntil(today)) + running
     val goal = config.goals.dailyFocusMinutes?.let { "Goal ${minutesText(it)}" }

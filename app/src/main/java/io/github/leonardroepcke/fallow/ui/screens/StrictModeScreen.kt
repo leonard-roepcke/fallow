@@ -120,7 +120,10 @@ private fun CooldownSection(hours: Int, onChange: (Int) -> Unit) {
     val options = (cooldowns + hours).distinct().sorted()
     Stacked {
         SectionHeading("Waiting time")
-        Text("How long a change that makes a block weaker has to wait. Also used for strict rules without an end.", color = palette.muted)
+        Text(
+            "How long a change that makes a block weaker has to wait. Also used for strict rules without an end.",
+            color = palette.muted,
+        )
         Segmented(
             options.map { it to if (it < 24) "$it h" else "${it / 24} d" },
             hours,

@@ -85,8 +85,10 @@ fun countdownText(millis: Long): String {
 
 fun describeResult(result: ChangeResult, appliedMessage: String?, now: Moment): String? = when (result) {
     ChangeResult.Applied -> appliedMessage
-    is ChangeResult.Delayed ->
-        "This makes a block weaker, so it applies ${describeInstant(result.appliesAt, now)}. Nothing changes until then."
+    is ChangeResult.Delayed -> {
+        val start = describeInstant(result.appliesAt, now)
+        "This makes a block weaker, so it applies $start. Nothing changes until then."
+    }
     is ChangeResult.Refused -> "Not changed. ${result.reason.trimEnd('.')}."
 }
 

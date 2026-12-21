@@ -244,7 +244,7 @@ fun appsByUse(apps: List<AppInfo>, use: Map<String, Long>, query: String = ""): 
     val words = query.trim()
     return apps
         .filter { it.label.contains(words, ignoreCase = true) || it.packageName.equals(words, ignoreCase = true) }
-        .sortedWith(compareByDescending<AppInfo> { use[it.packageName] ?: 0 }.thenBy { it.label.lowercase() })
+        .sortedWith(compareByDescending<AppInfo> { use[it.packageName] ?: 0L }.thenBy { it.label.lowercase() })
 }
 
 fun categoryName(category: AppCategory): String = when (category) {

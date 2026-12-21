@@ -118,12 +118,11 @@ private fun BlockOptions(block: Decision.Block, onGrant: (Int, Boolean) -> Unit)
     when (val bypass = block.bypass) {
         is Bypass.Wait -> WaitOption(bypass) { onGrant(it, false) }
         is Bypass.Challenge -> ChallengeOption(bypass) { onGrant(it, false) }
-        Bypass.None -> Text(
-            if (isFirm(block, config)) "Today's extra minutes are used up." else "This block is strict. There is no way past it.",
-            style = Type.sm,
-            color = palette.muted,
-            align = TextAlign.Center,
-        )
+        Bypass.None -> {
+            val spent = isFirm(block, config)
+            val text = if (spent) "Today's extra minutes are used up." else "This block gives no extra time."
+            Text(text, style = Type.sm, color = palette.muted, align = TextAlign.Center)
+        }
     }
     if (block.earnedMinutesUsable > 0) {
         OptionCard("Use earned time", "You have ${minutesText(block.earnedMinutesUsable)} from focus sessions.") {
