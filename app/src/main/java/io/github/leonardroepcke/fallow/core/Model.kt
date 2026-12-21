@@ -71,6 +71,7 @@ data class Rule(
     val acceptsEarnedTime: Boolean = false,
     val mutesNotifications: Boolean = false,
     val enabled: Boolean = true,
+    val expiresAt: Long? = null,
 )
 
 enum class FocusMode { BLOCK_SELECTED, ALLOW_SELECTED }
