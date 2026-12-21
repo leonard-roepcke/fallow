@@ -140,7 +140,7 @@ class TransitionsTest {
 
     @Test
     fun strictBedtimeAndFocusHoldTheirSettings() {
-        val bedtime = Bedtime(enabled = true, window = TimeWindow(0, 0), strictness = Strictness.STRICT)
+        val bedtime = Bedtime(enabled = true, window = TimeWindow(720, 840), strictness = Strictness.STRICT)
         val asleep = Session(Config(bedtime = bedtime), RuntimeState())
         assertTrue(change(asleep) { Config() }.result is ChangeResult.Refused)
         val profile = FocusProfile("deep", "Deep", targets = listOf(Target.Group("ok")), strictness = Strictness.STRICT)
@@ -149,6 +149,23 @@ class TransitionsTest {
         val widened = config.copy(groups = listOf(AppGroup("ok", "Ok", setOf(CHAT))))
         assertTrue(change(focusing) { widened }.result is ChangeResult.Refused)
         assertEquals(ChangeResult.Applied, change(focusing, later(noon, 60)) { widened }.result)
+    }
+
+    @Test
+    fun endlessStrictBlocksCanBeLoosenedAfterTheCooldown() {
+        val endless = rule(Condition.Always).copy(strictness = Strictness.STRICT)
+        val delayed = ChangeResult.Delayed(noon.epochMillis + 24 * HOUR_MILLIS)
+        val removal = change(Session(configOf(endless), RuntimeState())) { Config() }
+        assertEquals(delayed, removal.result)
+        assertEquals(listOf(endless), removal.session.config.rules)
+        assertEquals(removal.session, tickAt(removal.session, later(noon, 24 * 60 - 1)))
+        assertEquals(Config(), tickAt(removal.session, later(noon, 24 * 60)).config)
+        val bedtime = Bedtime(enabled = true, window = TimeWindow(0, 0), strictness = Strictness.STRICT)
+        assertEquals(delayed, change(Session(Config(bedtime = bedtime), RuntimeState())) { Config() }.result)
+        val mixed = change(Session(configOf(endless, temporary), RuntimeState())) { Config() }
+        assertTrue(mixed.result is ChangeResult.Refused)
+        val instant = Session(configOf(endless).copy(strictMode = StrictMode(cooldownHours = 0)), RuntimeState())
+        assertEquals(ChangeResult.Delayed(later(noon, 60).epochMillis), change(instant) { Config() }.result)
     }
 
     @Test
