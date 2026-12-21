@@ -73,7 +73,8 @@ private fun weekMinutes(windows: List<TimeWindow>): BooleanArray {
     for (window in windows) {
         val (start, end) = minuteSpan(window)
         for (day in window.days) {
-            (start until end).forEach { minutes[Math.floorMod(day.ordinal * MINUTES_IN_DAY + it, MINUTES_IN_WEEK)] = true }
+            val offset = day.ordinal * MINUTES_IN_DAY
+            for (minute in start until end) minutes[Math.floorMod(offset + minute, MINUTES_IN_WEEK)] = true
         }
     }
     return minutes

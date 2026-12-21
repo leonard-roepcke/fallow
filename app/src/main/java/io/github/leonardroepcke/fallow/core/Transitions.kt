@@ -10,7 +10,8 @@ fun refused(session: Session, reason: String): Outcome = Outcome(session, Change
 
 fun changeConfig(session: Session, next: Config, today: DayUsage, now: Moment): Outcome {
     if (next == session.config) return Outcome(session, ChangeResult.Applied)
-    if (!isLoosening(session.config, next, now)) return applyNow(session, next)
+    val loosens = isLoosening(session.config, next, now) || loosensStrictFocus(session, next, now)
+    if (!loosens) return applyNow(session, next)
     val strictMode = session.config.strictMode
     if (strictMode.enabled && strictMode.cooldownHours > 0) return postpone(session, next, today, now)
     val hold = strictHold(session, next, today, now)
