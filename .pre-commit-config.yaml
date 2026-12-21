@@ -7,6 +7,7 @@ repos:
         language: system
         pass_filenames: false
         files: \.kt$
+        stages: [pre-commit]
       - id: conventional-commit
         name: conventional commit message
         entry: grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|Merge)(\([a-z0-9-]+\))?!?:? .+'
