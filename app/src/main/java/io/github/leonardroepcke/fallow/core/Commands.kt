@@ -283,8 +283,10 @@ private fun startFocus(hub: Hub, arguments: List<String>): List<String> {
     val minutes = arguments.lastOrNull()?.let(::parseMinutes)
     val named = if (query.isEmpty()) profiles.first() else matchProfile(query, profiles)
     val profile = named ?: matchProfile(arguments.dropLast(1).joinToString("-"), profiles).takeIf { minutes != null }
-    if (profile == null) return listOf("No focus profile called $query", "Profiles:") + profiles.map {
-        "  ${commandName(it.name)}"
+    if (profile == null) {
+        return listOf("No focus profile called $query", "Profiles:") + profiles.map {
+            "  ${commandName(it.name)}"
+        }
     }
     if (named == null && minutes !in 1..maxFocusMinutes) return listOf("Choose 1 minute to 12 hours.")
     if (runningFocus(hub) != null) return listOf("A focus session is already running.")

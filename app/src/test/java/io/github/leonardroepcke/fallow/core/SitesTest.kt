@@ -21,7 +21,17 @@ class SitesTest {
 
     @Test
     fun `ignores searches and browser pages`() {
-        val texts = listOf("", "how to focus", "youtube", "chrome://settings.html", "about:blank", "localhost:80", "3.14", "a..b")
+        val texts =
+            listOf(
+                "",
+                "how to focus",
+                "youtube",
+                "chrome://settings.html",
+                "about:blank",
+                "localhost:80",
+                "3.14",
+                "a..b"
+            )
         assertEquals(emptyList<String>(), texts.mapNotNull(::parseDomain))
     }
 

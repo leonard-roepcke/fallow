@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -61,13 +62,13 @@ fun <Value> rememberComputed(vararg keys: Any?, compute: () -> Value): State<Val
 @Composable
 fun rememberHistory(days: Int): State<List<DayUsage>?> {
     val hub = LocalHub.current
-    val today by hub.today.collectAsStateWithLifecycle()
+    val today = hub.today.collectAsStateWithLifecycle()
     val config by hub.config.collectAsStateWithLifecycle()
-    val stored by produceState<List<DayUsage>?>(null, today.day, days, config.preferences.ignoredPackages) {
+    val stored = produceState<List<DayUsage>?>(null, today.value.day, days, config.preferences.ignoredPackages) {
         value = withContext(Dispatchers.Default) { hub.history(days) }
     }
     return remember(stored, today) {
-        mutableStateOf(stored?.takeIf { today.day.isNotEmpty() }?.let { withToday(it, today) })
+        derivedStateOf { stored.value?.takeIf { today.value.day.isNotEmpty() }?.let { withToday(it, today.value) } }
     }
 }
 
@@ -170,7 +171,7 @@ fun AppUsageCard(usage: DayUsage) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val sorted = remember(usage) { usage.apps.values.filter { it.millis > 0 }.sortedByDescending { it.millis } }
     val total = remember(sorted) { sorted.sumOf { it.millis }.coerceAtLeast(1) }
-    Card {
+    Card(holdsRows = true) {
         (if (expanded) sorted else sorted.take(APPS_SHOWN)).forEach { app ->
             ShareRow(
                 title = labels(app.packageName),

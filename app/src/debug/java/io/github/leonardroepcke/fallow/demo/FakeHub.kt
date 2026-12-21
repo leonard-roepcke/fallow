@@ -30,7 +30,7 @@ class FakeHub(private val state: DemoState, start: Config) : Hub {
     override val runtime = MutableStateFlow(
         when (state) {
             DemoState.NORMAL -> demoRuntime(todayKey)
-            DemoState.BUSY -> busyRuntime(todayKey, now().epochMillis)
+            DemoState.BUSY -> busyRuntime(start, todayKey, now().epochMillis)
             DemoState.EMPTY -> RuntimeState()
         },
     )

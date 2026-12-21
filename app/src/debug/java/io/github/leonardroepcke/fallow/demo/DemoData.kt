@@ -116,7 +116,7 @@ private val demoRules = listOf(
         strictness = Strictness.FIRM,
         acceptsEarnedTime = true,
     ),
-    Rule("video", "YouTube", listOf(Target.App("com.google.android.youtube")), Condition.DailyLimit(45)),
+    Rule("video", "YouTube", listOf(Target.App("com.google.android.youtube")), Condition.DailyLimit(20)),
     Rule(
         "shorts",
         "No Shorts or Reels",
@@ -173,8 +173,8 @@ fun demoRuntime(today: String): RuntimeState = RuntimeState(
     earnedMillis = 20 * MINUTE_MILLIS,
 )
 
-fun busyRuntime(today: String, now: Long): RuntimeState = demoRuntime(today).copy(
+fun busyRuntime(config: Config, today: String, now: Long): RuntimeState = demoRuntime(today).copy(
     focus = ActiveFocus(demoConfig.focusProfiles[1], now - 18 * MINUTE_MILLIS),
-    pending = PendingChange(demoConfig.copy(rules = demoRules.drop(1)), now + 19 * HOUR_MILLIS),
+    pending = PendingChange(config.copy(rules = demoRules.drop(1)), now + 19 * HOUR_MILLIS),
     rulesPausedUntil = now + 12 * MINUTE_MILLIS,
 )

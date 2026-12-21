@@ -180,7 +180,7 @@ private fun GoalProgress(total: Long, goal: Long) {
 private fun LazyListScope.limitSection(limits: List<RuleProgress>) {
     item(key = "limits-heading") { SectionHeading("Limits almost used") }
     item(key = "limits") {
-        Card {
+        Card(holdsRows = true) {
             limits.forEach { RuleProgressRow(it) }
         }
     }

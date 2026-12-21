@@ -121,7 +121,7 @@ fun statsFor(
 @Composable
 fun ShareCard(shares: List<Share>) {
     val total = shares.sumOf { it.millis }.coerceAtLeast(1)
-    Card {
+    Card(holdsRows = true) {
         shares.forEach { ShareRow(it.name, formatDuration(it.millis), it.millis.toFloat() / total) }
     }
 }

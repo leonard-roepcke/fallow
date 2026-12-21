@@ -60,7 +60,9 @@ private fun descendants(node: ScreenNode): Sequence<ScreenNode> =
     node.children.asSequence().flatMap { child -> sequenceOf(child) + descendants(child) }
 
 private fun isReelPage(node: ScreenNode): Boolean =
-    covers(node) && node.longClickable && descendants(node).any { covers(it) && it.className.orEmpty().endsWith("SurfaceView") }
+    covers(node) && node.longClickable && descendants(node).any {
+        covers(it) && it.className.orEmpty().endsWith("SurfaceView")
+    }
 
 private fun isReelPager(node: ScreenNode): Boolean =
     covers(node) && node.scrollable && descendants(node).any(::isReelPage)

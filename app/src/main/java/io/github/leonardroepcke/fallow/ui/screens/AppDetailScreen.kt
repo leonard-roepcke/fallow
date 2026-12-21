@@ -120,7 +120,7 @@ private fun LazyListScope.ruleItems(rules: List<RuleProgress>?, isIgnored: Boole
     item(key = "rules-heading") { SectionHeading("Rules for this app") }
     if (rules.isNotEmpty()) {
         item(key = "rules") {
-            Card { rules.forEach { RuleProgressRow(it) } }
+            Card(holdsRows = true) { rules.forEach { RuleProgressRow(it) } }
         }
     } else if (!isIgnored) {
         item(key = "rules") { Text("No rule applies to this app.", style = Type.sm, color = palette.muted) }
@@ -131,7 +131,7 @@ private fun LazyListScope.ruleItems(rules: List<RuleProgress>?, isIgnored: Boole
 @Composable
 private fun StatisticsSwitch(packageName: String, isIgnored: Boolean) {
     WithChanges { changes ->
-        Card(Modifier.padding(top = Space.s3)) {
+        Card(Modifier.padding(top = Space.s3), holdsRows = true) {
             SwitchRow(
                 title = "Leave out of statistics",
                 description = "For apps such as navigation or music. Rules for all apps skip it too.",

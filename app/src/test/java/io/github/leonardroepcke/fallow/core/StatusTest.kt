@@ -9,7 +9,8 @@ import java.time.ZoneOffset
 class StatusTest {
     private val now = Moment(1_000_000, ZoneOffset.UTC)
     private val block = Decision.Block(Cause.ByBedtime, "bedtime", "", null, Bypass.None)
-    private val rule = Rule("one", "Videos", listOf(Target.App("app.a")), Condition.Always, strictness = Strictness.STRICT)
+    private val rule =
+        Rule("one", "Videos", listOf(Target.App("app.a")), Condition.Always, strictness = Strictness.STRICT)
 
     private fun isRunning(config: Config, focus: ActiveFocus? = null, phase: FocusPhase? = null): Boolean =
         isStrictBlockRunning(config, focus, phase, bedtimeNow = false, now) { ruleConfig, foreground ->

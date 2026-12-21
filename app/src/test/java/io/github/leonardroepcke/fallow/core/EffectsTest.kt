@@ -38,7 +38,10 @@ class EffectsTest {
 
     @Test
     fun `turns grey only over the goal`() {
-        val config = Config(preferences = Preferences(greyscaleWhenOverGoal = true), goals = Goals(dailyScreenMinutes = 60))
+        val config = Config(
+            preferences = Preferences(greyscaleWhenOverGoal = true),
+            goals = Goals(dailyScreenMinutes = 60)
+        )
         assertEquals(false, effectsOf(config, false, null, null, 60 * 60_000L).greyscale)
         assertEquals(true, effectsOf(config, false, null, null, 60 * 60_000L + 1).greyscale)
         assertEquals(false, effectsOf(config.copy(goals = Goals(null)), false, null, null, Long.MAX_VALUE).greyscale)

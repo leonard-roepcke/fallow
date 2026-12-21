@@ -20,6 +20,6 @@ fun countTicks(highest: Long): List<Long> =
     ticksFor(highest, generateSequence(1L) { it * 10 }.flatMap { sequenceOf(it, it * 2, it * 5) })
 
 fun labelStep(count: Int, slotWidth: Float, labelWidth: Float): Int {
-    val fitting = listOf(1, 2, 3, 4, 6, 7, 12, 14).firstOrNull { it * slotWidth >= labelWidth }
+    val fitting = listOf(1, 2, 4, 6, 8, 12, 15).firstOrNull { it * slotWidth >= labelWidth }
     return fitting ?: maxOf(count, 1)
 }

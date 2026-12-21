@@ -174,9 +174,11 @@ private fun PeriodSummary(stats: PeriodStats, config: Config, onOpenDay: (String
 
 private fun comparison(stats: PeriodStats, average: Long): String? {
     val previous = stats.previousAverage ?: return null
-    val isToday = stats.period.first == stats.today && stats.period.span == Span.DAY
-    if (isToday) return "${formatDuration(previous)} yesterday"
-    return compareDurations(average, previous, "the ${stats.period.span.name.lowercase()} before")
+    val reference = "the ${stats.period.span.name.lowercase()} before"
+    val isRunning = stats.today in stats.period.first..stats.period.last
+    if (!isRunning) return compareDurations(average, previous, reference)
+    val isDay = stats.period.span == Span.DAY
+    return if (isDay) "${formatDuration(previous)} yesterday" else "${formatDuration(previous)} a day $reference"
 }
 
 private fun summaryTiles(stats: PeriodStats): List<Tile> {

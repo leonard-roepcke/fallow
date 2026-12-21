@@ -124,7 +124,7 @@ private fun ReportChanges(report: WeeklyReport) {
         report.mostImproved?.let { it to "Used less than the week before" },
         report.biggestIncrease?.let { it to "Used more than the week before" },
     )
-    Card {
+    Card(holdsRows = true) {
         changes.forEachIndexed { i, (packageName, text) ->
             if (i > 0) Divider()
             ReportApp(packageName, text, null)
@@ -134,7 +134,7 @@ private fun ReportChanges(report: WeeklyReport) {
 
 @Composable
 private fun ReportApps(report: WeeklyReport) {
-    Card {
+    Card(holdsRows = true) {
         report.topApps.forEachIndexed { i, app ->
             if (i > 0) Divider()
             ReportApp(app.packageName, null, formatDuration(app.millis))
