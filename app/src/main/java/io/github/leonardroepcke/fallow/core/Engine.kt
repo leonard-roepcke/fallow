@@ -100,7 +100,7 @@ private fun isBedtimeBlocking(scene: Scene, foreground: Foreground, at: Moment):
 }
 
 private fun isAllowedAtBedtime(bedtime: Bedtime, config: Config, foreground: Foreground): Boolean =
-    isIgnored(config, foreground.packageName) || matchesTargets(bedtime.allowed, config, foreground)
+    isIgnored(config, foreground.packageName) || matchesAllowed(bedtime.allowed, config, foreground)
 
 private fun strongestBlock(states: List<RuleState>): Decision.Block? = states
     .filter { blocksAt(it, it.scene.now) }

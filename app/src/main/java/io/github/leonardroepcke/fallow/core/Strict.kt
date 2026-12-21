@@ -30,15 +30,24 @@ fun isRuleLoosened(old: Rule, before: Config, after: Config): Boolean {
 }
 
 fun strictHold(session: Session, next: Config, today: DayUsage, now: Moment): String? {
-    val held = heldRules(session, next, today, now).firstOrNull()
-    if (held != null) return ruleHoldReason(held, now)
-    val before = session.config
-    val bedtime = before.bedtime
-    if (bedtime.strictness == Strictness.STRICT && isBedtime(bedtime, now) && isBedtimeLoosened(before, next)) {
+    val reason = heldRules(session, next, today, now).firstNotNullOfOrNull { ruleHoldReason(it, now) }
+    if (reason != null) return reason
+    if (isBedtimeHeld(session.config, next, now) && bedtimeEnd(session.config, now) != null) {
         return "Bedtime is strict and active right now"
     }
     return if (loosensStrictFocus(session, next, now)) "A strict focus session is running" else null
 }
+
+fun isHeldWithoutEnd(session: Session, next: Config, today: DayUsage, now: Moment): Boolean =
+    heldRules(session, next, today, now).any { blockEnd(it, now) == null } ||
+        (isBedtimeHeld(session.config, next, now) && bedtimeEnd(session.config, now) == null)
+
+private fun isBedtimeHeld(before: Config, next: Config, now: Moment): Boolean =
+    before.bedtime.strictness == Strictness.STRICT &&
+        isBedtime(before.bedtime, now) &&
+        isBedtimeLoosened(before, next)
+
+private fun bedtimeEnd(config: Config, now: Moment): Long? = windowsEnd(listOf(config.bedtime.window), now)
 
 fun loosensStrictFocus(session: Session, next: Config, now: Moment): Boolean {
     val focus = session.runtime.focus?.takeIf { it.profile.strictness == Strictness.STRICT } ?: return false
@@ -57,9 +66,8 @@ private fun heldRules(session: Session, next: Config, today: DayUsage, now: Mome
         .filter { isBlockingUnsuspended(it, now) && isRuleLoosened(it.rule, session.config, next) }
 }
 
-private fun ruleHoldReason(state: RuleState, now: Moment): String {
-    val end = blockEnd(state, now)
-        ?: return "${state.rule.name} is strict and has no end. Turn on strict mode to change it after the waiting time"
+private fun ruleHoldReason(state: RuleState, now: Moment): String? {
+    val end = blockEnd(state, now) ?: return null
     return "${state.rule.name} is strict and blocks until ${describeTime(end, now)}"
 }
 

@@ -33,6 +33,11 @@ fun matchesTargets(targets: List<Target>, config: Config, foreground: Foreground
         }
     }
 
+fun matchesAllowed(allowed: List<Target>, config: Config, foreground: Foreground): Boolean {
+    val isOnUnknownSite = foreground.site == null && foreground.packageName in browserPackages
+    return matchesTargets(allowed, config, foreground) || (isOnUnknownSite && allowed.any { it is Target.Site })
+}
+
 fun matchesRule(rule: Rule, config: Config, foreground: Foreground): Boolean {
     if (foreground.packageName in rule.excludedPackages) return false
     if (rule.condition is Condition.HourlyLimit) return matchesApp(rule.targets, config, foreground.packageName)

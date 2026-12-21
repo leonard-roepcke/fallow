@@ -370,6 +370,24 @@ class EngineTest {
     }
 
     @Test
+    fun allowedSiteKeepsTheBrowserReachable() {
+        val browser = "com.android.chrome"
+        val site = listOf(Target.Site("wikipedia.org"))
+        val blocked = { allowed: List<Target>, isFocus: Boolean ->
+            val bedtime = Bedtime(enabled = !isFocus, window = TimeWindow(0, 0), allowed = allowed)
+            val focus = ActiveFocus(FocusProfile("deep", "Deep", targets = allowed), noon.epochMillis)
+            val runtime = idle.copy(focus = focus.takeIf { isFocus })
+            listOf(browser to null, browser to "de.wikipedia.org", browser to "reddit.com", CHAT to null).map {
+                val foreground = opened(noon, it.first, it.second)
+                decideAt(Config(bedtime = bedtime), runtime = runtime, foreground = foreground) is Decision.Block
+            }
+        }
+        assertEquals(listOf(false, false, true, true), blocked(site, true))
+        assertEquals(listOf(false, false, true, true), blocked(site, false))
+        assertEquals(listOf(true, true, true, false), blocked(listOf(Target.App(CHAT)), true))
+    }
+
+    @Test
     fun guardFollowsStrictMode() {
         assertNull(guardBlock(Config()))
         assertEquals(Cause.ByGuard, guardBlock(Config(strictMode = StrictMode(enabled = true)))?.cause)

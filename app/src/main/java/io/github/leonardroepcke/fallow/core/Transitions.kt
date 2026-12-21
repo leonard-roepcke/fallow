@@ -1,6 +1,7 @@
 package io.github.leonardroepcke.fallow.core
 
 private const val KEPT_DAYS = 400
+private const val MIN_COOLDOWN_HOURS = 1
 
 data class Session(val config: Config, val runtime: RuntimeState)
 
@@ -15,7 +16,11 @@ fun changeConfig(session: Session, next: Config, today: DayUsage, now: Moment): 
     val strictMode = session.config.strictMode
     if (strictMode.enabled && strictMode.cooldownHours > 0) return postpone(session, next, today, now)
     val hold = strictHold(session, next, today, now)
-    return if (hold != null) refused(session, hold) else applyNow(session, next)
+    return when {
+        hold != null -> refused(session, hold)
+        isHeldWithoutEnd(session, next, today, now) -> postpone(session, next, today, now)
+        else -> applyNow(session, next)
+    }
 }
 
 fun recordAttempt(session: Session, packageName: String, walkedAway: Boolean, now: Moment): Session {
@@ -55,7 +60,8 @@ private fun postpone(session: Session, next: Config, today: DayUsage, now: Momen
     if (waiting != null && waiting.config == combined) {
         return Outcome(session, ChangeResult.Delayed(waiting.appliesAt))
     }
-    val cooldownEnd = now.epochMillis + session.config.strictMode.cooldownHours * HOUR_MILLIS
+    val cooldownHours = session.config.strictMode.cooldownHours.coerceAtLeast(MIN_COOLDOWN_HOURS)
+    val cooldownEnd = now.epochMillis + cooldownHours * HOUR_MILLIS
     val appliesAt = maxOf(cooldownEnd, strictHoldEnd(session, combined, today, now))
     val pending = PendingChange(combined, appliesAt)
     return Outcome(session.copy(runtime = session.runtime.copy(pending = pending)), ChangeResult.Delayed(appliesAt))

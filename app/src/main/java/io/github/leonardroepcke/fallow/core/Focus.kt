@@ -26,10 +26,10 @@ fun focusProgress(focus: ActiveFocus, now: Moment): FocusProgress {
 fun isFocusing(focus: ActiveFocus, at: Moment): Boolean = focusProgress(focus, at).phase == FocusPhase.FOCUS
 
 fun focusBlocks(profile: FocusProfile, config: Config, foreground: Foreground): Boolean {
-    val isTarget = matchesTargets(profile.targets, config, foreground)
     return when (profile.mode) {
-        FocusMode.BLOCK_SELECTED -> isTarget
-        FocusMode.ALLOW_SELECTED -> !isTarget && !isIgnored(config, foreground.packageName)
+        FocusMode.BLOCK_SELECTED -> matchesTargets(profile.targets, config, foreground)
+        FocusMode.ALLOW_SELECTED ->
+            !matchesAllowed(profile.targets, config, foreground) && !isIgnored(config, foreground.packageName)
     }
 }
 
