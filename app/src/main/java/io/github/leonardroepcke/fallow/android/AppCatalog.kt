@@ -66,20 +66,22 @@ class AppCatalog(context: Context) {
 
     private fun loadApps(): List<AppInfo> {
         val launchers = homePackages()
+        val essential = essentialPackages()
         val activities = resolve(mainIntent(Intent.CATEGORY_LAUNCHER)) + homeActivities()
         return activities
             .distinctBy { it.activityInfo.packageName }
-            .map { appInfo(it, launchers) }
+            .map { appInfo(it, launchers, essential) }
             .sortedBy { it.label.lowercase() }
     }
 
-    private fun appInfo(activity: ResolveInfo, launchers: Set<String>): AppInfo {
+    private fun appInfo(activity: ResolveInfo, launchers: Set<String>, essential: Set<String>): AppInfo {
         val packageName = activity.activityInfo.packageName
         return AppInfo(
             packageName = packageName,
             label = activity.loadLabel(packageManager).toString().trim().ifEmpty { packageName },
             category = categoryOf(packageName, declaredCategory(activity.activityInfo.applicationInfo.category)),
             isLauncher = packageName in launchers,
+            isEssential = packageName in essential,
         )
     }
 

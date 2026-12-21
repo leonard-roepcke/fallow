@@ -154,6 +154,7 @@ private suspend fun limitCommand(hub: Hub, arguments: List<String>): List<String
     return withApp(arguments.dropLast(1), hub) { app ->
         when {
             app.isLauncher -> listOf("The launcher can't be limited.")
+            app.isEssential -> listOf("${app.label} can't be limited.")
             minutes == null -> removeLimit(hub, app)
             minutes !in 1..maxLimitMinutes -> listOf("Choose 1 to $maxLimitMinutes minutes.")
             else -> setLimit(hub, app, minutes)
@@ -216,7 +217,11 @@ private suspend fun blockCommand(hub: Hub, arguments: List<String>): List<String
     if (arguments.size < 2 || minutes == null) return listOf("Use: block <app> <duration>", "Like: block youtube 1h30m")
     if (minutes !in 1..maxBlockMinutes) return listOf("Choose 1 minute to 24 hours.")
     return withApp(arguments.dropLast(1), hub) { app ->
-        if (app.isLauncher) listOf("The launcher can't be blocked.") else block(hub, app, minutes)
+        when {
+            app.isLauncher -> listOf("The launcher can't be blocked.")
+            app.isEssential -> listOf("${app.label} can't be blocked.")
+            else -> block(hub, app, minutes)
+        }
     }
 }
 

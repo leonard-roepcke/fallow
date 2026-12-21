@@ -72,7 +72,7 @@ fun rememberAppChoices(): State<AppChoices?> {
     val hub = LocalHub.current
     val ownPackage = LocalContext.current.packageName
     val apps by hub.apps.collectAsStateWithLifecycle()
-    val pickable = remember(apps) { apps.filter { !it.isLauncher && it.packageName != ownPackage } }
+    val pickable = remember(apps) { apps.filter { !it.isEssential && it.packageName != ownPackage } }
     return produceState<AppChoices?>(null, pickable) {
         if (pickable.isEmpty()) return@produceState
         value = AppChoices(pickable, millisByPackage(hub.history(7)))

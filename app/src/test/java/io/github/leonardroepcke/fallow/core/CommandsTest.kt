@@ -14,8 +14,8 @@ private const val today = "2026-12-21"
 private val zone = ZoneId.of("Europe/Berlin")
 private val start = LocalDateTime.parse("2026-12-21T14:00:00").atZone(zone).toInstant().toEpochMilli()
 
-private fun info(packageName: String, label: String, isLauncher: Boolean = false) =
-    AppInfo(packageName, label, AppCategory.OTHER, isLauncher)
+private fun info(packageName: String, label: String, isLauncher: Boolean = false, isEssential: Boolean = isLauncher) =
+    AppInfo(packageName, label, AppCategory.OTHER, isLauncher, isEssential)
 
 private class FakeHub(
     initial: Config = Config(),
@@ -40,6 +40,7 @@ private class FakeHub(
             info("chat", "Signal"),
             info("clock", "A Very Long Application Label"),
             info("term", "Term", isLauncher = true),
+            info("dial", "Phone", isEssential = true),
         ),
     )
     override val permissions = MutableStateFlow(emptySet<Permission>())
@@ -174,6 +175,8 @@ class CommandsTest {
         assertEquals(usage, run(hub, "limit youtube soon"))
         assertEquals(listOf("Choose 1 to 1440 minutes."), run(hub, "limit youtube 0"))
         assertEquals(listOf("The launcher can't be limited."), run(hub, "limit term 5"))
+        assertEquals(listOf("Phone can't be limited."), run(hub, "limit phone 5"))
+        assertEquals(listOf("Phone can't be blocked."), run(hub, "block phone 1h"))
         assertEquals(emptyList<Rule>(), hub.config.value.rules)
     }
 

@@ -27,6 +27,12 @@ enum class UsageEventKind { RESUMED, PAUSED, SCREEN_ON, SCREEN_OFF, UNLOCKED, SH
 
 data class UsageEvent(val at: Long, val kind: UsageEventKind, val packageName: String? = null)
 
-data class AppInfo(val packageName: String, val label: String, val category: AppCategory, val isLauncher: Boolean)
+data class AppInfo(
+    val packageName: String,
+    val label: String,
+    val category: AppCategory,
+    val isLauncher: Boolean,
+    val isEssential: Boolean = isLauncher,
+)
 
 enum class AppCategory { SOCIAL, VIDEO, GAME, MUSIC, NEWS, PRODUCTIVITY, OTHER }
