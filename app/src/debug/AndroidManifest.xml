@@ -12,5 +12,11 @@
                 <action android:name="io.github.leonardroepcke.fallow.debug.STATE" />
             </intent-filter>
         </receiver>
+        <activity
+            android:name=".demo.DemoActivity"
+            android:exported="true"
+            android:label="Fallow demo"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

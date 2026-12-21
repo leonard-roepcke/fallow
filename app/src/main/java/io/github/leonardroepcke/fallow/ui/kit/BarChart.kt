@@ -51,17 +51,18 @@ fun BarChart(
     val chosen = selected?.let(bars::getOrNull)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
         if (onSelect != null || goalLabel != null) {
-            ChartCaption(chosen?.description ?: if (onSelect == null) "" else "Tap a bar for its value", goalLabel)
+            ChartCaption(chosen?.description, if (onSelect == null) "" else "Tap a bar for its value", goalLabel)
         }
         PlotArea(bars, goal, chosen, axis, onSelect)
     }
 }
 
 @Composable
-private fun ChartCaption(text: String, goalLabel: String?) {
+private fun ChartCaption(value: String?, hint: String, goalLabel: String?) {
     val dash = palette.muted
     Row(horizontalArrangement = Arrangement.spacedBy(Space.s2), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f), Type.sm.copy(fontWeight = FontWeight.Medium))
+        val style = if (value == null) Type.sm else Type.sm.copy(fontWeight = FontWeight.Medium)
+        Text(value ?: hint, Modifier.weight(1f), style, if (value == null) palette.muted else palette.ink)
         if (goalLabel == null) return@Row
         Canvas(Modifier.size(16.dp, 2.dp)) {
             val effect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
@@ -159,12 +160,12 @@ private fun DrawScope.barLabels(
     strong: TextStyle,
 ) {
     val widest = bars.maxOfOrNull { measurer.widthOf(it.label, strong) } ?: return
-    val step = labelStep(bars.size, plot.slot, widest + 6.dp.toPx())
+    val step = labelStep(bars.size, plot.slot, widest + 10.dp.toPx())
     bars.forEachIndexed { i, bar ->
         if (i % step != 0) return@forEachIndexed
         val text = measurer.measure(bar.label, if (bar === chosen) strong else style)
         val centered = plot.slot * (i + 0.5f) - text.size.width / 2f
-        val left = centered.coerceIn(0f, maxOf(0f, plot.width - text.size.width))
+        val left = maxOf(centered, -12.dp.toPx())
         drawText(text, topLeft = Offset(left, plot.height + 6.dp.toPx()))
     }
 }

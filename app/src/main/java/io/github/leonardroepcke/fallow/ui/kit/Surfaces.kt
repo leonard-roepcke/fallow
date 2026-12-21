@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 fun Card(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    holdsRows: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(Radius.base)
@@ -52,7 +53,7 @@ fun Card(
             .then(tap)
             .background(palette.surface, shape)
             .border(1.dp, palette.line, shape)
-            .padding(Space.s4),
+            .padding(horizontal = Space.s4, vertical = if (holdsRows) 6.dp else Space.s4),
         content = content,
     )
 }

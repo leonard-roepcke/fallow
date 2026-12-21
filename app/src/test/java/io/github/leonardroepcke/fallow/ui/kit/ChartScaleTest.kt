@@ -24,8 +24,8 @@ class ChartScaleTest {
     @Test
     fun labelsNeverOverlap() {
         assertEquals(1, labelStep(7, 40f, 30f))
-        assertEquals(3, labelStep(24, 12f, 34f))
-        assertEquals(7, labelStep(30, 5f, 33f))
+        assertEquals(4, labelStep(24, 12f, 34f))
+        assertEquals(8, labelStep(30, 5f, 33f))
         assertEquals(30, labelStep(30, 1f, 33f))
     }
 

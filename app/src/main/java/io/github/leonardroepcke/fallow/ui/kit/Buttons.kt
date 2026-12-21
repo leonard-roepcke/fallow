@@ -105,12 +105,19 @@ fun Button(
 }
 
 @Composable
-fun IconButton(glyph: Glyph, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun IconButton(
+    glyph: Glyph,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     Box(
         modifier
             .size(TouchTarget)
-            .tappable(onClick)
-            .semantics { contentDescription = label },
+            .tappable(onClick, enabled = enabled)
+            .semantics { contentDescription = label }
+            .alpha(if (enabled) 1f else 0.35f),
         contentAlignment = Alignment.Center,
     ) {
         Icon(glyph, size = 20.dp)
