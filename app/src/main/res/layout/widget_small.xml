@@ -5,7 +5,8 @@
     android:background="@drawable/widget_surface"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
 
     <TextView
         android:id="@+id/widget_title"
@@ -27,7 +28,7 @@
         android:maxLines="1"
         android:text="@string/widget_loading"
         android:textColor="@color/ink"
-        android:textSize="22sp" />
+        android:textSize="20sp" />
 
     <ProgressBar
         android:id="@+id/widget_goal_bar"
@@ -37,7 +38,7 @@
         android:importantForAccessibility="no"
         android:max="1000"
         android:progressDrawable="@drawable/widget_bar"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="6dp" />
 
     <TextView
         android:id="@+id/widget_goal"
@@ -49,5 +50,5 @@
         android:text="@string/widget_no_goal"
         android:textColor="@color/muted"
         android:textSize="13sp"
-        android:layout_marginTop="4dp" />
+        android:layout_marginTop="2dp" />
 </LinearLayout>
