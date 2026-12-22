@@ -12,6 +12,7 @@ import io.github.leonardroepcke.fallow.core.FocusPhase
 import io.github.leonardroepcke.fallow.core.Hub
 import io.github.leonardroepcke.fallow.core.focusProgress
 import io.github.leonardroepcke.fallow.core.logicalDay
+import io.github.leonardroepcke.fallow.core.quickStopRefusal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,7 +60,7 @@ private suspend fun refreshWidgets(context: Context) {
 private fun toggleFocus(hub: Hub) {
     val focus = hub.runtime.value.focus
     if (focus != null && focusProgress(focus, hub.now()).phase != FocusPhase.DONE) {
-        hub.stopFocus()
+        if (quickStopRefusal(focus) == null) hub.stopFocus()
         return
     }
     hub.config.value.focusProfiles.firstOrNull()?.let(hub::startFocus)

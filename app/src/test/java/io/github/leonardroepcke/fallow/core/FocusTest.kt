@@ -26,6 +26,17 @@ class FocusTest {
     }
 
     @Test
+    fun onlySoftFocusStopsWithOneTap() {
+        val refusals = Strictness.entries.map {
+            quickStopRefusal(
+                focus.copy(profile = focus.profile.copy(strictness = it))
+            )
+        }
+        assertEquals(listOf(null, HOLD_TO_STOP), refusals.take(2))
+        assertTrue(refusals[2] != null)
+    }
+
+    @Test
     fun walksThroughRounds() {
         val progress = listOf(0L, 24L, 25L, 30L, 84L, 85L, 500L).map { focusProgress(focus, later(start, it)) }
         val focusing = FocusPhase.FOCUS

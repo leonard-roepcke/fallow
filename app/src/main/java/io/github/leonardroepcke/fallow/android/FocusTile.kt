@@ -6,6 +6,7 @@ import android.widget.Toast
 import io.github.leonardroepcke.fallow.FallowApplication
 import io.github.leonardroepcke.fallow.R
 import io.github.leonardroepcke.fallow.core.ChangeResult
+import io.github.leonardroepcke.fallow.core.quickStopRefusal
 
 class FocusTile : TileService() {
     private val hub get() = (application as FallowApplication).hub
@@ -28,7 +29,8 @@ class FocusTile : TileService() {
 }
 
 fun toggleFocus(hub: RealHub): ChangeResult {
-    if (hub.runtime.value.focus != null) return hub.stopFocus()
+    val focus = hub.runtime.value.focus
+    if (focus != null) return quickStopRefusal(focus)?.let(ChangeResult::Refused) ?: hub.stopFocus()
     val profile = hub.config.value.focusProfiles.firstOrNull() ?: return ChangeResult.Refused("No focus profile yet.")
     return hub.startFocus(profile)
 }

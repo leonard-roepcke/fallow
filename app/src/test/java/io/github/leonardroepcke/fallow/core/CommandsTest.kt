@@ -233,6 +233,8 @@ class CommandsTest {
         assertEquals(emptyList<Rule>(), hub.config.value.rules)
     }
 
+    private val softProfile = FocusProfile("easy", "Easy", strictness = Strictness.SOFT)
+
     @Test
     fun focusStartsReportsAndStops() {
         val hub = FakeHub()
@@ -243,6 +245,8 @@ class CommandsTest {
         val status = run(hub, "focus status")
         assertEquals("Focus", status.first())
         assertEquals("Focus until 14:25, ${formatDuration(25 * minute)} left", status[1])
+        assertEquals(listOf("$HOLD_TO_STOP."), run(hub, "focus stop"))
+        hub.runtime.value = RuntimeState(focus = ActiveFocus(softProfile, start))
         assertEquals(listOf("Focus stopped."), run(hub, "focus stop"))
     }
 
@@ -262,7 +266,7 @@ class CommandsTest {
     @Test
     fun refusedFocusStopIsReported() {
         val hub = FakeHub(result = ChangeResult.Refused("Strict focus runs to the end."))
-        hub.runtime.value = RuntimeState(focus = ActiveFocus(FocusProfile("focus", "Focus"), start))
+        hub.runtime.value = RuntimeState(focus = ActiveFocus(softProfile, start))
         assertEquals(listOf("Refused: Strict focus runs to the end."), run(hub, "focus stop"))
     }
 

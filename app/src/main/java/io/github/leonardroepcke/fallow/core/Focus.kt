@@ -53,6 +53,14 @@ fun stopFocus(session: Session, now: Moment): Outcome {
     return Outcome(settled.copy(runtime = logged), ChangeResult.Applied)
 }
 
+const val HOLD_TO_STOP = "Firm focus: hold stop in Fallow"
+
+fun quickStopRefusal(focus: ActiveFocus): String? = when (focus.profile.strictness) {
+    Strictness.SOFT -> null
+    Strictness.FIRM -> HOLD_TO_STOP
+    Strictness.STRICT -> "This focus session is strict and can't be stopped early"
+}
+
 fun completeFocus(session: Session, now: Moment): Session {
     val focus = session.runtime.focus ?: return session
     val progress = focusProgress(focus, now)

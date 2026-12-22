@@ -262,7 +262,8 @@ private fun runningFocus(hub: Hub): Pair<ActiveFocus, FocusProgress>? {
 }
 
 private fun stopFocus(hub: Hub): List<String> {
-    if (runningFocus(hub) == null) return listOf("No focus session is running.")
+    val (focus, _) = runningFocus(hub) ?: return listOf("No focus session is running.")
+    quickStopRefusal(focus)?.let { return listOf("$it.") }
     return report(hub.stopFocus(), "Focus stopped.", hub.now())
 }
 
