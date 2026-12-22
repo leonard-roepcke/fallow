@@ -1,6 +1,7 @@
 package io.github.leonardroepcke.fallow.android
 
 import android.content.Context
+import io.github.leonardroepcke.fallow.core.AppCategory
 import io.github.leonardroepcke.fallow.core.AppInfo
 import io.github.leonardroepcke.fallow.core.Backup
 import io.github.leonardroepcke.fallow.core.ChangeResult
@@ -152,7 +153,12 @@ class RealHub(context: Context, private val scope: CoroutineScope) : Hub {
         result
     }
 
-    override suspend fun exportCsv(): String = withContext(Dispatchers.IO) { toCsv(allDays(), apps.value) }
+    override suspend fun exportCsv(): String = withContext(Dispatchers.IO) {
+        val days = allDays()
+        val known = apps.value.map { it.packageName }.toSet()
+        val others = days.flatMap { it.apps.keys }.distinct().filter { it !in known }
+        toCsv(days, apps.value + others.map { AppInfo(it, catalog.installedLabel(it), AppCategory.OTHER, false) })
+    }
 
     private suspend fun allDays(): List<DayUsage> {
         val current = today.value
@@ -160,7 +166,7 @@ class RealHub(context: Context, private val scope: CoroutineScope) : Hub {
     }
 
     fun labelOf(packageName: String): String =
-        apps.value.firstOrNull { it.packageName == packageName }?.label ?: packageName
+        apps.value.firstOrNull { it.packageName == packageName }?.label ?: catalog.installedLabel(packageName)
 
     fun isStrictNow(): Boolean {
         val current = session.value

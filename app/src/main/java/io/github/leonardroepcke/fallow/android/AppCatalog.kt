@@ -62,6 +62,10 @@ class AppCatalog(context: Context) {
         loadApps().also { currentApps.value = it }
     }
 
+    fun installedLabel(packageName: String): String = runCatching {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString().trim()
+    }.getOrNull()?.ifEmpty { null } ?: packageName
+
     fun essentialPackages(): Set<String> = essentials ?: findEssentials().also { essentials = it }
 
     private fun loadApps(): List<AppInfo> {
