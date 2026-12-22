@@ -132,6 +132,7 @@ private fun SheetBody(title: String, onDismiss: () -> Unit, content: @Composable
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(start = Space.s4, end = Space.s4, top = Space.s2, bottom = Space.s4),
+            verticalArrangement = Arrangement.spacedBy(Space.s3),
             content = content,
         )
     }
