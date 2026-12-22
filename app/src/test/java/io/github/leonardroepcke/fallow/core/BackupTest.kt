@@ -3,6 +3,7 @@ package io.github.leonardroepcke.fallow.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupTest {
@@ -19,6 +20,14 @@ class BackupTest {
         val restored = requireNotNull(decodeBackup(text))
         assertEquals(listOf(usage), restored.days)
         assertEquals(config, restoredConfig(restored, config))
+    }
+
+    @Test
+    fun `only a weaker backup needs the pin`() {
+        val text = encodeBackup(Backup(config = config))
+        assertFalse(importLoosens(text, config))
+        assertTrue(importLoosens(text, config.copy(rules = listOf(rule, rule.copy(id = "two")))))
+        assertFalse(importLoosens("not json", config))
     }
 
     @Test

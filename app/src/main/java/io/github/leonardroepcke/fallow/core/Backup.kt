@@ -29,6 +29,9 @@ fun decodeBackup(text: String): Backup? =
 
 fun restoredConfig(backup: Backup, current: Config): Config = withPin(backup.config, current.strictMode.pinHash)
 
+fun importLoosens(text: String, current: Config): Boolean =
+    decodeBackup(text)?.let { isLoosening(current, restoredConfig(it, current)) } ?: false
+
 fun mergeFocusLogs(current: List<FocusRecord>, imported: List<FocusRecord>): List<FocusRecord> {
     val knownDays = current.map { it.day }.toSet()
     return (imported.filter { it.day !in knownDays } + current).sortedBy { it.day }

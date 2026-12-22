@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import io.github.leonardroepcke.fallow.core.importLoosens
 import io.github.leonardroepcke.fallow.core.logicalDay
 import io.github.leonardroepcke.fallow.ui.LocalHub
 import io.github.leonardroepcke.fallow.ui.LocalToaster
@@ -119,7 +120,9 @@ fun DataRows(changes: Changes) {
     ImportSheet(imported != null, { imported = null }) {
         val text = imported.orEmpty()
         imported = null
-        changes.guarded { scope.launch { changes.report(hub.importBackup(text), "Backup imported.") } }
+        changes.guardedIf(importLoosens(text, hub.config.value)) {
+            scope.launch { changes.report(hub.importBackup(text), "Backup imported.") }
+        }
     }
 }
 

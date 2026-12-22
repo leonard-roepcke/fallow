@@ -46,7 +46,7 @@ class Changes(
         }
     }
 
-    private fun guardedIf(loosens: Boolean, action: () -> Unit) {
+    fun guardedIf(loosens: Boolean, action: () -> Unit) {
         val hasPin = hub.config.value.strictMode.pinHash != null
         if (loosens && hasPin) askPin(action) else action()
     }
